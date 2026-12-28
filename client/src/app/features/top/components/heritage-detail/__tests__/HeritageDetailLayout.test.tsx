@@ -1,0 +1,104 @@
+/** @jest-environment jsdom */
+
+import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { BreadcrumbProvider } from "@features/breadcrumbs/BreadCrumbProvider";
+import type { WorldHeritageDetailVm } from "../../../../../../domain/types";
+import { HeritageDetailLayout } from "../HeritageDetailLayout";
+
+jest.mock("@shared/locale/LocaleHooks", () => ({
+  __esModule: true,
+  useLocale: () => ({ locale: "en", setLocale: jest.fn(), toggleLocale: jest.fn() }),
+}));
+
+jest.mock("@features/top/components/heritage-detail/DetailHeritageMap.tsx", () => ({
+  DetailHeritageMap: () => null,
+}));
+
+jest.mock("@features/favorites/containers/favorite-button-container.tsx", () => ({
+  FavoriteButtonContainer: () => null,
+}));
+
+jest.mock("../heritage-detail.css", () => ({}));
+
+const item: WorldHeritageDetailVm = {
+  id: 1,
+  officialName: "Official",
+  name: "Kyoto",
+  heritageNameJp: "京都",
+  country: "Japan",
+  countryNameJp: "日本",
+  region: "Asia",
+  stateParty: "Japan",
+  category: "Cultural",
+  criteria: [],
+  yearInscribed: 2000,
+  areaHectares: null,
+  bufferZoneHectares: null,
+  isEndangered: false,
+  latitude: null,
+  longitude: null,
+  shortDescription: "dummy",
+  shortDescriptionJp: "ダミー",
+  unescoSiteUrl: "https://example.com",
+  statePartyCodes: [],
+  statePartiesMeta: {},
+  primaryStatePartyCode: null,
+  thumbnailUrl: null,
+  title: "Kyoto",
+  subtitle: "Japan · Asia",
+  displaySubName: null,
+  displayDescription: "dummy",
+  areaText: "—",
+  bufferText: "—",
+  criteriaText: "",
+  images: [],
+};
+
+function ResultsProbe() {
+  return <div data-testid="results-search">{useLocation().search}</div>;
+}
+
+const renderWithSearchOpen = () => {
+  render(
+    <BreadcrumbProvider>
+      <MemoryRouter initialEntries={["/heritages/1"]}>
+        <Routes>
+          <Route path="/heritages/:id" element={<HeritageDetailLayout item={item} />} />
+          <Route path="/heritages/results" element={<ResultsProbe />} />
+        </Routes>
+      </MemoryRouter>
+    </BreadcrumbProvider>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Search other sites" }));
+};
+
+const submit = () => fireEvent.click(screen.getByRole("button", { name: "Search" }));
+
+describe("HeritageDetailLayout search", () => {
+  test("基準を選ばずに送信しても検索結果ページに遷移する", () => {
+    renderWithSearchOpen();
+    fireEvent.change(screen.getByRole("textbox", { name: "Keyword" }), {
+      target: { value: "Kyoto" },
+    });
+    submit();
+
+    expect(screen.getByTestId("results-search")).toHaveTextContent("?search_query=Kyoto");
+  });
+
+  test("空のまま送信しても例外にならず検索結果ページに遷移する", () => {
+    renderWithSearchOpen();
+    submit();
+
+    expect(screen.getByTestId("results-search")).toBeEmptyDOMElement();
+  });
+
+  test("選択した基準が検索条件に含まれる", () => {
+    renderWithSearchOpen();
+    fireEvent.click(screen.getByRole("button", { name: "ii" }));
+    fireEvent.click(screen.getByRole("button", { name: "iv" }));
+    submit();
+
+    expect(screen.getByTestId("results-search")).toHaveTextContent("?criteria=ii%2Civ");
+  });
+});
