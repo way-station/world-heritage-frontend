@@ -1,10 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   getCriteria,
   isCriteriaCode,
   UNESCO_CRITERIA_SOURCE_URL,
 } from "../../../../domain/criteria";
+import type { HeritageSearchParams } from "../../../../domain/types";
 import { useLocale } from "@shared/locale/LocaleHooks";
 import { useHeritageSearchQuery } from "@features/search/hooks/use-search-heritage-query";
 import { DEFAULT_HERITAGE_SEARCH_PARAMS } from "@features/search/mapper/search-heritage.types";
@@ -26,14 +27,18 @@ export function CriteriaDetailContainer() {
 
   const validCode = code && isCriteriaCode(code) ? code : null;
 
-  const { data, isLoading, error, refetch } = useHeritageSearchQuery(
-    {
+  const params = useMemo<HeritageSearchParams>(
+    () => ({
       ...DEFAULT_HERITAGE_SEARCH_PARAMS,
       criteria: validCode ? [validCode] : [],
       per_page: EXAMPLE_COUNT,
-    },
-    { enabled: validCode !== null },
+    }),
+    [validCode],
   );
+
+  const { data, isLoading, error, refetch } = useHeritageSearchQuery(params, {
+    enabled: validCode !== null,
+  });
 
   if (!validCode) return null;
 

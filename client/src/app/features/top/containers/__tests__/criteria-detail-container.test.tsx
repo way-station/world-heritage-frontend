@@ -92,4 +92,21 @@ describe("CriteriaDetailContainer", () => {
       expect.objectContaining({ enabled: true }),
     );
   });
+
+  test("再レンダーしても検索フックに同じ params 参照を渡す", () => {
+    const tree = () => (
+      <MemoryRouter initialEntries={["/heritages/criteria/iii"]}>
+        <Routes>
+          <Route path="/heritages/criteria/:code" element={<CriteriaDetailContainer />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    const { rerender } = render(tree());
+    rerender(tree());
+
+    const calls = useHeritageSearchQueryMock.mock.calls;
+    expect(calls.length).toBeGreaterThan(1);
+    expect(calls[calls.length - 1][0]).toBe(calls[0][0]);
+  });
 });
