@@ -34,7 +34,10 @@ export function useHeritageSearchQuery(
   const [error, setError] = useState<unknown>(null);
   const [reloadToken, setReloadToken] = useState(0);
 
-  const request: SearchParams = useMemo(() => toSearchParams(params), [params]);
+  // Compare params by value so that callers passing a new object on every render
+  // do not trigger an endless refetch loop.
+  const requestKey = JSON.stringify(toSearchParams(params));
+  const request = useMemo(() => JSON.parse(requestKey) as SearchParams, [requestKey]);
   const refetch = useCallback(() => setReloadToken((t) => t + 1), []);
 
   useEffect(() => {

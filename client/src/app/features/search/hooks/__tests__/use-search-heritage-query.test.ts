@@ -312,4 +312,46 @@ describe("useHeritageSearchQuery", () => {
     expect(captured[0]).toBeDefined();
     expect(captured[0]?.aborted).toBe(true);
   });
+
+  test("値が同じなら毎レンダーで新しい params を渡しても再取得しない", async () => {
+    fetchSearchHeritagesResultMock.mockResolvedValue(OK);
+
+    const { result, rerender } = renderHook(() =>
+      useHeritageSearchQuery(makeParams({ criteria: ["iii"], per_page: 6 })),
+    );
+
+    await waitFor(() => expect(result.current.data).toEqual(OK));
+    rerender();
+    rerender();
+
+    expect(fetchSearchHeritagesResultMock).toHaveBeenCalledTimes(1);
+    expect(result.current.isLoading).toBe(false);
+  });
+
+  test("criteria の値が変わったら再取得する", async () => {
+    fetchSearchHeritagesResultMock.mockResolvedValue(OK);
+
+    const { rerender } = renderHook(
+      (params: HeritageSearchParams) => useHeritageSearchQuery(params),
+      { initialProps: makeParams({ criteria: ["iii"] }) },
+    );
+    rerender(makeParams({ criteria: ["iv"] }));
+
+    await waitFor(() => expect(fetchSearchHeritagesResultMock).toHaveBeenCalledTimes(2));
+    expect(fetchSearchHeritagesResultMock.mock.calls[1][0].criteria).toEqual(["iv"]);
+  });
+
+  test("refetch で同じ条件のまま再取得する", async () => {
+    fetchSearchHeritagesResultMock.mockResolvedValue(OK);
+
+    const { result } = renderHook(() =>
+      useHeritageSearchQuery(makeParams({ search_query: "Japan" })),
+    );
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    act(() => result.current.refetch());
+
+    await waitFor(() => expect(fetchSearchHeritagesResultMock).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+  });
 });
