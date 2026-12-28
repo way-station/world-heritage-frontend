@@ -12,7 +12,7 @@ import SearchResultsPage from "../components/SearchResultsPage";
 import type { ApiWorldHeritageDto, Pagination, SearchValues } from "../../../../domain/types";
 import { toWorldHeritageListVm } from "@features/heritages/mappers/to-world-heritage-vm";
 import { HeritageSubHeader } from "@features/top/components/HeritageSubHeader";
-import { DEFAULT_HERITAGE_SEARCH_PARAMS as SEARCH_PARAMS } from "../mapper/search-heritage.types";
+import { mergeSearchValues, toHeritageSearchParams, toSearchValues } from "../mapper/search-values";
 import { useLocale } from "@shared/locale/LocaleHooks";
 import { Spinner } from "@shared/uis/Spinner.tsx";
 import { ErrorPanel } from "@shared/uis/ErrorPanel.tsx";
@@ -51,38 +51,6 @@ const hasSearchParams = (params: HeritageSearchParams): boolean =>
   params.is_endangered === true ||
   params.criteria.length > 0;
 
-const toDraftValues = (params: HeritageSearchParams): SearchValues => ({
-  region: params.region ?? "",
-  category: params.category ?? "",
-  keyword: params.search_query ?? "",
-  yearInscribedFrom: params.year_inscribed_from !== null ? String(params.year_inscribed_from) : "",
-  yearInscribedTo: params.year_inscribed_to !== null ? String(params.year_inscribed_to) : "",
-  isEndangered: params.is_endangered === true,
-  criteria: params.criteria,
-});
-
-const toSearchParams = (draft: SearchValues): HeritageSearchParams => ({
-  ...SEARCH_PARAMS,
-  search_query: draft.keyword.trim() ? draft.keyword.trim() : null,
-  region: draft.region || null,
-  category: draft.category || null,
-  year_inscribed_from: draft.yearInscribedFrom ? Number(draft.yearInscribedFrom) : null,
-  year_inscribed_to: draft.yearInscribedTo ? Number(draft.yearInscribedTo) : null,
-  is_endangered: draft.isEndangered ? true : null,
-  criteria: draft.criteria,
-  current_page: 1,
-});
-
-const mergeDraft = (currentDraft: SearchValues, partial: Partial<SearchValues>): SearchValues => ({
-  region: partial.region ?? currentDraft.region,
-  category: partial.category ?? currentDraft.category,
-  keyword: partial.keyword ?? currentDraft.keyword,
-  yearInscribedFrom: partial.yearInscribedFrom ?? currentDraft.yearInscribedFrom,
-  yearInscribedTo: partial.yearInscribedTo ?? currentDraft.yearInscribedTo,
-  isEndangered: partial.isEndangered ?? currentDraft.isEndangered,
-  criteria: partial.criteria ?? currentDraft.criteria,
-});
-
 // 現在の URL に lang=ja があれば、遷移先 search にも持たせる (en はデフォルトなので付けない)
 const preserveLang = (nextSearch: string, currentSearch: string): string => {
   const currentLang = new URLSearchParams(currentSearch).get("lang");
@@ -93,10 +61,10 @@ const preserveLang = (nextSearch: string, currentSearch: string): string => {
 };
 
 function useHeritageSearchDraft(params: HeritageSearchParams) {
-  const [draft, setDraft] = React.useState<SearchValues>(() => toDraftValues(params));
+  const [draft, setDraft] = React.useState<SearchValues>(() => toSearchValues(params));
 
   React.useEffect(() => {
-    setDraft(toDraftValues(params));
+    setDraft(toSearchValues(params));
   }, [params]);
 
   const handleChange = React.useCallback((value: SearchValues) => {
@@ -165,8 +133,8 @@ export function SearchHeritageResultsContainer(): React.ReactElement {
 
   const handleSubmit = React.useCallback(
     (partial: Partial<SearchValues>) => {
-      const nextDraft = mergeDraft(draft, partial);
-      const nextParams = toSearchParams(nextDraft);
+      const nextDraft = mergeSearchValues(draft, partial);
+      const nextParams = toHeritageSearchParams(nextDraft);
       const search = preserveLang(serializeHeritageSearchParams(nextParams), location.search);
 
       navigate(
