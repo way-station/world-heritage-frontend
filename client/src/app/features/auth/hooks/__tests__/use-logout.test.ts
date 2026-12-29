@@ -2,9 +2,8 @@
 
 import { jest } from "@jest/globals";
 
-const setUserMock = jest.fn();
+const clearAuthMock = jest.fn();
 const getStoredTokenMock = jest.fn();
-const clearStoredTokenMock = jest.fn();
 
 jest.mock("../../apis", () => ({
   logout: jest.fn(),
@@ -12,11 +11,10 @@ jest.mock("../../apis", () => ({
 
 jest.mock("@shared/auth/token-storage.ts", () => ({
   getStoredToken: getStoredTokenMock,
-  clearStoredToken: clearStoredTokenMock,
 }));
 
 jest.mock("@shared/auth/AuthHooks.ts", () => ({
-  useAuth: () => ({ setUser: setUserMock }),
+  useAuth: () => ({ clearAuth: clearAuthMock }),
 }));
 
 import { renderHook, act, waitFor } from "@testing-library/react";
@@ -55,7 +53,7 @@ describe("useLogout", () => {
     expect(result.current.error).toBeNull();
   });
 
-  test("成功パス: logout 呼び出し後、トークンがクリアされ setUser(null) される", async () => {
+  test("成功パス: logout 呼び出し後、認証状態が破棄される", async () => {
     const d = deferred<void>();
     logoutMock.mockImplementation(() => d.promise);
 
@@ -82,11 +80,10 @@ describe("useLogout", () => {
       TOKEN,
       expect.objectContaining({ signal: expect.any(Object) }),
     );
-    expect(clearStoredTokenMock).toHaveBeenCalled();
-    expect(setUserMock).toHaveBeenCalledWith(null);
+    expect(clearAuthMock).toHaveBeenCalledTimes(1);
   });
 
-  test("失敗パス: error に反映され、setUser は呼ばれない", async () => {
+  test("失敗パス: error に反映され、認証状態は破棄される", async () => {
     const boom = new Error("boom");
     logoutMock.mockRejectedValue(boom);
 
@@ -100,6 +97,18 @@ describe("useLogout", () => {
 
     expect(await submitPromise).toBe(false);
     expect(result.current.error).toBe(boom);
-    expect(setUserMock).not.toHaveBeenCalled();
+    expect(clearAuthMock).toHaveBeenCalledTimes(1);
+  });
+
+  test("トークンが無い場合: API を呼ばずに認証状態を破棄する", async () => {
+    getStoredTokenMock.mockReturnValue(null);
+
+    const { result } = renderHook(() => useLogout());
+    await act(async () => {
+      await result.current.submit();
+    });
+
+    expect(logoutMock).not.toHaveBeenCalled();
+    expect(clearAuthMock).toHaveBeenCalledTimes(1);
   });
 });
