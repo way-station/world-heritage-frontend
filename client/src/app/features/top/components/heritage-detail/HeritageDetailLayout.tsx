@@ -12,6 +12,11 @@ import { textType } from "@shared/styles/typography";
 import { useSetBreadcrumbLabel } from "@features/breadcrumbs/BreadCrumbHooks.ts";
 import { BreadcrumbList } from "@shared/components/BreadcrumbList.tsx";
 import { useText } from "@shared/locale/ui-text.ts";
+import { serializeHeritageSearchParams } from "@features/search/mapper/search-heritages.params.ts";
+import {
+  mergeSearchValues,
+  toHeritageSearchParams,
+} from "@features/search/mapper/search-values.ts";
 
 const DEFAULT_SEARCH: SearchValues = {
   region: "",
@@ -109,19 +114,12 @@ export function HeritageDetailLayout({ item }: { item: WorldHeritageDetailVm }) 
   ];
 
   const handleSubmit = (q: Partial<SearchValues>) => {
-    const next = { ...search, ...q };
+    const next = mergeSearchValues(search, q);
     setSearch(next);
-
-    const params = new URLSearchParams();
-    if (next.keyword) params.set("search_query", next.keyword);
-    if (next.region) params.set("region", next.region);
-    if (next.category) params.set("category", next.category);
-    if (next.yearInscribedFrom) params.set("year_inscribed_from", next.yearInscribedFrom);
-    if (next.yearInscribedTo) params.set("year_inscribed_to", next.yearInscribedTo);
-    if (next.isEndangered) params.set("is_endangered", "true");
-    if (next.criteria.length > 0) params.set("criteria", next.criteria.join(","));
-
-    navigate(`/heritages/results?${params.toString()}`);
+    navigate({
+      pathname: "/heritages/results",
+      search: serializeHeritageSearchParams(toHeritageSearchParams(next)),
+    });
   };
 
   useEffect(() => {
