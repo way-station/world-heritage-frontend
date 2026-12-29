@@ -31,8 +31,9 @@ export function useLogin() {
       try {
         const init = { signal: abortController.signal };
         const { token } = await login(toLoginRequest(values), init);
-        setStoredToken(token);
         const user = await getCurrentUser(token, init);
+        if (!user) throw new Error("Failed to fetch the current user after login");
+        setStoredToken(token);
         setUser(user);
         return true;
       } catch (e) {

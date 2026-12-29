@@ -76,7 +76,7 @@ describe("useLogin", () => {
     expect(result.current.error).toBeNull();
   });
 
-  test("成功パス: login → トークン保存 → getCurrentUser の順に呼ばれ、setUser に反映される", async () => {
+  test("成功パス: login → getCurrentUser → トークン保存の順に呼ばれ、setUser に反映される", async () => {
     const d = deferred<LoginResult>();
     loginMock.mockImplementation(() => d.promise);
     getCurrentUserMock.mockResolvedValue(user);
@@ -111,6 +111,9 @@ describe("useLogin", () => {
       expect.objectContaining({ signal: expect.any(Object) }),
     );
     expect(setUserMock).toHaveBeenCalledWith(user);
+    expect(getCurrentUserMock.mock.invocationCallOrder[0]).toBeLessThan(
+      setStoredTokenMock.mock.invocationCallOrder[0],
+    );
   });
 
   test("ログイン失敗: error に反映され、setUser は呼ばれない", async () => {
@@ -128,6 +131,26 @@ describe("useLogin", () => {
     expect(await submitPromise).toBe(false);
     expect(result.current.isLoading).toBe(false);
     expect(result.current.error).toBe(boom);
+    expect(setUserMock).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ["null を返す", () => Promise.resolve(null)],
+    ["例外になる", () => Promise.reject(new Error("HTTP 500"))],
+  ])("/me が%s場合: ログイン失敗として扱い、トークンを保存しない", async (_label, response) => {
+    loginMock.mockResolvedValue(loginResult);
+    getCurrentUserMock.mockImplementation(response);
+
+    const { result } = renderHook(() => useLogin());
+
+    let ok: boolean | undefined;
+    await act(async () => {
+      ok = await result.current.submit(values);
+    });
+
+    expect(ok).toBe(false);
+    expect(result.current.error).toBeInstanceOf(Error);
+    expect(setStoredTokenMock).not.toHaveBeenCalled();
     expect(setUserMock).not.toHaveBeenCalled();
   });
 
