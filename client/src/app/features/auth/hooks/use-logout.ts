@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { logout } from "../apis";
-import { getStoredToken, clearStoredToken } from "@shared/auth/token-storage.ts";
+import { getStoredToken } from "@shared/auth/token-storage.ts";
 import { useAuth } from "@shared/auth/AuthHooks.ts";
 
 const isAbortError = (e: unknown): boolean => {
@@ -8,7 +8,7 @@ const isAbortError = (e: unknown): boolean => {
 };
 
 export function useLogout() {
-  const { setUser } = useAuth();
+  const { clearAuth } = useAuth();
   const [isLoading, setLoading] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -30,16 +30,16 @@ export function useLogout() {
       if (token) {
         await logout(token, { signal: abortController.signal });
       }
-      clearStoredToken();
-      setUser(null);
       return true;
     } catch (e) {
       if (!isAbortError(e)) setError(e);
       return false;
     } finally {
+      // API が失敗しても、この端末では必ずログアウトした状態にする。
+      clearAuth();
       setLoading(false);
     }
-  }, [setUser]);
+  }, [clearAuth]);
 
   return { submit, isLoading, error };
 }
