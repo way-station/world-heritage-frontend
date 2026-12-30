@@ -1,4 +1,4 @@
-import React, { createContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { getCurrentUser } from "@features/auth/apis";
 import type { ApiCurrentUserDto } from "@features/auth/apis/auth-api.ts";
@@ -15,6 +15,7 @@ const AuthContext = createContext<
       user: AuthUser | null;
       isLoading: boolean;
       setUser: (user: AuthUser | null) => void;
+      clearAuth: () => void;
     }
   | undefined
 >(undefined);
@@ -22,6 +23,11 @@ const AuthContext = createContext<
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setLoading] = useState(true);
+
+  const clearAuth = useCallback(() => {
+    clearStoredToken();
+    setUser(null);
+  }, []);
 
   useEffect(() => {
     const token = getStoredToken();
@@ -34,8 +40,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     getCurrentUser(token, { signal: abortController.signal })
       .then((current) => {
-        setUser(current);
-        if (!current) clearStoredToken();
+        if (current) setUser(current);
+        else clearAuth();
       })
       .catch((e) => {
         if (!isAbortError(e)) setUser(null);
@@ -45,9 +51,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       });
 
     return () => abortController.abort();
-  }, []);
+  }, [clearAuth]);
 
-  const value = useMemo(() => ({ user, isLoading, setUser }), [user, isLoading]);
+  const value = useMemo(
+    () => ({ user, isLoading, setUser, clearAuth }),
+    [user, isLoading, clearAuth],
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
