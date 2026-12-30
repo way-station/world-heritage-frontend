@@ -3,7 +3,8 @@
 import "@testing-library/jest-dom/jest-globals";
 import { jest } from "@jest/globals";
 
-const submitMock = jest.fn();
+const submitMock = jest.fn<() => Promise<boolean>>();
+const setFavoritedMock = jest.fn();
 let useRemoveFavoriteReturn: {
   submit: typeof submitMock;
   isRemoved: boolean;
@@ -14,6 +15,10 @@ jest.mock("../../hooks/use-remove-favorite", () => ({
   useRemoveFavorite: () => useRemoveFavoriteReturn,
 }));
 
+jest.mock("../../hooks/use-favorites-lookup", () => ({
+  useFavoritesLookup: () => ({ setFavorited: setFavoritedMock }),
+}));
+
 import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, test, expect, beforeEach } from "@jest/globals";
 import { FavoriteRemoveButtonContainer } from "../favorite-remove-button-container";
@@ -21,6 +26,7 @@ import { FavoriteRemoveButtonContainer } from "../favorite-remove-button-contain
 describe("FavoriteRemoveButtonContainer", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    submitMock.mockResolvedValue(true);
     useRemoveFavoriteReturn = { submit: submitMock, isRemoved: false, isLoading: false };
   });
 
