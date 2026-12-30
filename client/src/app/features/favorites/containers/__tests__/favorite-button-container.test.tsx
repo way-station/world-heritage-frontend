@@ -7,7 +7,12 @@ const submitAddMock = jest.fn<() => Promise<boolean>>();
 const submitRemoveMock = jest.fn<() => Promise<boolean>>();
 let useAddFavoriteReturn: { submit: typeof submitAddMock; isLoading: boolean };
 let useRemoveFavoriteReturn: { submit: typeof submitRemoveMock; isLoading: boolean };
-let useFavoritesLookupReturn: { isFavorited: (id: number) => boolean; isLoading: boolean };
+const setFavoritedMock = jest.fn();
+let useFavoritesLookupReturn: {
+  isFavorited: (id: number) => boolean;
+  setFavorited: typeof setFavoritedMock;
+  isLoading: boolean;
+};
 let useAuthReturn: { user: { id: number } | null };
 
 jest.mock("../../hooks/use-add-favorite", () => ({
@@ -35,7 +40,11 @@ describe("FavoriteButtonContainer", () => {
     jest.clearAllMocks();
     useAddFavoriteReturn = { submit: submitAddMock, isLoading: false };
     useRemoveFavoriteReturn = { submit: submitRemoveMock, isLoading: false };
-    useFavoritesLookupReturn = { isFavorited: () => false, isLoading: false };
+    useFavoritesLookupReturn = {
+      isFavorited: () => false,
+      setFavorited: setFavoritedMock,
+      isLoading: false,
+    };
     useAuthReturn = { user: { id: 1 } };
   });
 
@@ -60,7 +69,11 @@ describe("FavoriteButtonContainer", () => {
   });
 
   test("lookupで登録済みの場合は登録済み表示になり、クリックでremoveのsubmitが呼ばれる", () => {
-    useFavoritesLookupReturn = { isFavorited: (id) => id === 42, isLoading: false };
+    useFavoritesLookupReturn = {
+      isFavorited: (id) => id === 42,
+      setFavorited: setFavoritedMock,
+      isLoading: false,
+    };
     submitRemoveMock.mockResolvedValue(true);
 
     render(<FavoriteButtonContainer heritageId={42} />);
@@ -72,30 +85,32 @@ describe("FavoriteButtonContainer", () => {
     expect(submitAddMock).not.toHaveBeenCalled();
   });
 
-  test("add成功後は登録済み表示に切り替わる", async () => {
+  test("add成功後はlookupに登録済みとして反映する", async () => {
     submitAddMock.mockResolvedValue(true);
 
     render(<FavoriteButtonContainer heritageId={42} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Add to favorites" }));
 
-    await waitFor(() => expect(screen.getByRole("button", { name: "Favorited" })).toBeVisible());
+    await waitFor(() => expect(setFavoritedMock).toHaveBeenCalledWith(42, true));
   });
 
-  test("remove成功後は未登録表示に切り替わる", async () => {
-    useFavoritesLookupReturn = { isFavorited: (id) => id === 42, isLoading: false };
+  test("remove成功後はlookupに未登録として反映する", async () => {
+    useFavoritesLookupReturn = {
+      isFavorited: (id) => id === 42,
+      setFavorited: setFavoritedMock,
+      isLoading: false,
+    };
     submitRemoveMock.mockResolvedValue(true);
 
     render(<FavoriteButtonContainer heritageId={42} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Favorited" }));
 
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Add to favorites" })).toBeVisible(),
-    );
+    await waitFor(() => expect(setFavoritedMock).toHaveBeenCalledWith(42, false));
   });
 
-  test("add失敗時は未登録表示のまま", async () => {
+  test("add失敗時はlookupを変更せず、未登録表示のまま", async () => {
     submitAddMock.mockResolvedValue(false);
 
     render(<FavoriteButtonContainer heritageId={42} />);
@@ -103,6 +118,7 @@ describe("FavoriteButtonContainer", () => {
     fireEvent.click(screen.getByRole("button", { name: "Add to favorites" }));
 
     await waitFor(() => expect(submitAddMock).toHaveBeenCalled());
+    expect(setFavoritedMock).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Add to favorites" })).toBeInTheDocument();
   });
 
