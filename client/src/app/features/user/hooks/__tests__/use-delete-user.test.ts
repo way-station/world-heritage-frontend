@@ -48,7 +48,7 @@ describe("useDeleteUser", () => {
 
     const { result } = renderHook(() => useDeleteUser());
 
-    let submitPromise!: Promise<void>;
+    let submitPromise!: Promise<boolean>;
     act(() => {
       submitPromise = result.current.submit(1);
     });
@@ -78,7 +78,7 @@ describe("useDeleteUser", () => {
     const { result } = renderHook(() => useDeleteUser());
 
     const boom = new Error("boom");
-    let submitPromise!: Promise<void>;
+    let submitPromise!: Promise<boolean>;
     act(() => {
       submitPromise = result.current.submit(1);
     });
@@ -99,7 +99,7 @@ describe("useDeleteUser", () => {
 
     const { result } = renderHook(() => useDeleteUser());
 
-    let submitPromise!: Promise<void>;
+    let submitPromise!: Promise<boolean>;
     act(() => {
       submitPromise = result.current.submit(1);
     });
@@ -132,7 +132,7 @@ describe("useDeleteUser", () => {
 
     await waitFor(() => expect(signals).toHaveLength(1));
 
-    let secondSubmit!: Promise<void>;
+    let secondSubmit!: Promise<boolean>;
     act(() => {
       secondSubmit = result.current.submit(1);
     });
