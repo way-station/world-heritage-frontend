@@ -45,19 +45,12 @@ export function SearchHeritageFormContainer() {
         order: params.order,
       });
 
-      const baseSearch = serializeHeritageSearchParams(nextParams);
-      const currentLang = new URLSearchParams(location.search).get("lang");
-      const finalParams = new URLSearchParams(
-        baseSearch.startsWith("?") ? baseSearch.slice(1) : baseSearch,
-      );
-      if (currentLang === "ja") finalParams.set("lang", "ja");
-      const finalQueryString = finalParams.toString();
-      const search = finalQueryString ? `?${finalQueryString}` : "";
+      const search = serializeHeritageSearchParams(nextParams);
 
       navigate({ pathname: "/heritages/results", search }, { replace: false });
       setDraft(merged);
     },
-    [draft, navigate, params.per_page, params.order, location.search],
+    [draft, navigate, params.per_page, params.order],
   );
 
   return <HeritageSubHeader value={draft} onChange={handleChange} onSubmit={handleSubmit} />;

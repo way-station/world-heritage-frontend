@@ -70,13 +70,11 @@ describe("SearchHeritageResultsContainer search form", () => {
     );
   });
 
-  test("消した条件は検索条件から外れ、lang=ja は引き継ぐ", () => {
-    renderAt("?search_query=Kyoto&region=Asia&lang=ja");
+  test("消した条件は検索条件から外れる", () => {
+    renderAt("?search_query=Kyoto&region=Asia");
     fireEvent.change(keywordInput(), { target: { value: "" } });
     submit();
 
-    expect(screen.getByTestId("location")).toHaveTextContent(
-      "/heritages/results?region=Asia&lang=ja",
-    );
+    expect(screen.getByTestId("location")).toHaveTextContent("/heritages/results?region=Asia");
   });
 });

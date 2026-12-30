@@ -51,15 +51,6 @@ const hasSearchParams = (params: HeritageSearchParams): boolean =>
   params.is_endangered === true ||
   params.criteria.length > 0;
 
-// 現在の URL に lang=ja があれば、遷移先 search にも持たせる (en はデフォルトなので付けない)
-const preserveLang = (nextSearch: string, currentSearch: string): string => {
-  const currentLang = new URLSearchParams(currentSearch).get("lang");
-  if (currentLang !== "ja") return nextSearch;
-  const params = new URLSearchParams(nextSearch.startsWith("?") ? nextSearch.slice(1) : nextSearch);
-  params.set("lang", "ja");
-  return `?${params.toString()}`;
-};
-
 function useHeritageSearchDraft(params: HeritageSearchParams) {
   const [draft, setDraft] = React.useState<SearchValues>(() => toSearchValues(params));
 
@@ -105,10 +96,9 @@ export function SearchHeritageResultsContainer(): React.ReactElement {
 
   const handleClickItem = React.useCallback(
     (id: number) => {
-      const search = preserveLang("", location.search);
-      navigate(`/heritages/${id}${search}`);
+      navigate(`/heritages/${id}`);
     },
-    [navigate, location.search],
+    [navigate],
   );
 
   const handlePageChange = React.useCallback(
@@ -118,7 +108,7 @@ export function SearchHeritageResultsContainer(): React.ReactElement {
         current_page: page,
       };
 
-      const search = preserveLang(serializeHeritageSearchParams(nextParams), location.search);
+      const search = serializeHeritageSearchParams(nextParams);
 
       navigate(
         {
@@ -128,14 +118,14 @@ export function SearchHeritageResultsContainer(): React.ReactElement {
         { replace: false },
       );
     },
-    [navigate, location.pathname, location.search, params],
+    [navigate, location.pathname, params],
   );
 
   const handleSubmit = React.useCallback(
     (partial: Partial<SearchValues>) => {
       const nextDraft = mergeSearchValues(draft, partial);
       const nextParams = toHeritageSearchParams(nextDraft);
-      const search = preserveLang(serializeHeritageSearchParams(nextParams), location.search);
+      const search = serializeHeritageSearchParams(nextParams);
 
       navigate(
         {
@@ -147,14 +137,13 @@ export function SearchHeritageResultsContainer(): React.ReactElement {
 
       setDraft(nextDraft);
     },
-    [draft, navigate, setDraft, location.search],
+    [draft, navigate, setDraft],
   );
 
   // Hooks must be called at the top level before any early returns.
   const handleBackToAllSites = React.useCallback(() => {
-    const search = preserveLang("", location.search);
-    navigate(`/heritages${search}`, { replace: true });
-  }, [navigate, location.search]);
+    navigate("/heritages", { replace: true });
+  }, [navigate]);
 
   const header = (
     <HeritageSubHeader value={draft} onChange={handleChange} onSubmit={handleSubmit} />
