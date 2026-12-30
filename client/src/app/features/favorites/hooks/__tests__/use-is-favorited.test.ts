@@ -147,4 +147,35 @@ describe("useIsFavorited", () => {
 
     expect(signals[0]?.aborted).toBe(true);
   });
+
+  test("setFavorited で追加・解除すると isFavorited に反映される", async () => {
+    getFavoritesMock.mockResolvedValue([dto]);
+
+    const { result } = renderHook(() => useIsFavorited());
+    await waitFor(() => expect(result.current.isFavorited(1)).toBe(true));
+
+    act(() => {
+      result.current.setFavorited(1, false);
+      result.current.setFavorited(2, true);
+    });
+
+    expect(result.current.isFavorited(1)).toBe(false);
+    expect(result.current.isFavorited(2)).toBe(true);
+  });
+
+  test("取得中に追加した結果は、後から届いた応答で上書きされない", async () => {
+    const d = deferred<ApiWorldHeritageDto[]>();
+    getFavoritesMock.mockImplementation(() => d.promise);
+
+    const { result } = renderHook(() => useIsFavorited());
+    act(() => result.current.setFavorited(2, true));
+
+    await act(async () => {
+      d.resolve([dto]);
+      await d.promise;
+    });
+
+    await waitFor(() => expect(result.current.isFavorited(1)).toBe(true));
+    expect(result.current.isFavorited(2)).toBe(true);
+  });
 });
