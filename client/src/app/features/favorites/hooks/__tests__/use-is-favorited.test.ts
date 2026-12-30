@@ -57,7 +57,7 @@ describe("useIsFavorited", () => {
   test("初期状態: isLoading=true, error=null, isFavoritedは常にfalse", () => {
     getFavoritesMock.mockImplementation(() => new Promise(() => {}));
 
-    const { result } = renderHook(() => useIsFavorited());
+    const { result } = renderHook(() => useIsFavorited(true));
 
     expect(result.current.isLoading).toBe(true);
     expect(result.current.error).toBeNull();
@@ -68,7 +68,7 @@ describe("useIsFavorited", () => {
     const d = deferred<ApiWorldHeritageDto[]>();
     getFavoritesMock.mockImplementation(() => d.promise);
 
-    const { result } = renderHook(() => useIsFavorited());
+    const { result } = renderHook(() => useIsFavorited(true));
 
     await act(async () => {
       d.resolve([dto]);
@@ -89,7 +89,7 @@ describe("useIsFavorited", () => {
   test("未認証: tokenが無い場合はAPIを呼ばずisFavoritedは常にfalse", async () => {
     getStoredTokenMock.mockReturnValue(null);
 
-    const { result } = renderHook(() => useIsFavorited());
+    const { result } = renderHook(() => useIsFavorited(true));
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -103,7 +103,7 @@ describe("useIsFavorited", () => {
     const d = deferred<ApiWorldHeritageDto[]>();
     getFavoritesMock.mockImplementation(() => d.promise);
 
-    const { result } = renderHook(() => useIsFavorited());
+    const { result } = renderHook(() => useIsFavorited(true));
 
     await act(async () => {
       d.reject(boom);
@@ -120,7 +120,7 @@ describe("useIsFavorited", () => {
     const d = deferred<ApiWorldHeritageDto[]>();
     getFavoritesMock.mockImplementation(() => d.promise);
 
-    const { result } = renderHook(() => useIsFavorited());
+    const { result } = renderHook(() => useIsFavorited(true));
 
     await act(async () => {
       d.reject(new DOMException("Aborted", "AbortError"));
@@ -141,7 +141,7 @@ describe("useIsFavorited", () => {
       return d.promise;
     });
 
-    const { unmount } = renderHook(() => useIsFavorited());
+    const { unmount } = renderHook(() => useIsFavorited(true));
 
     unmount();
 
@@ -151,7 +151,7 @@ describe("useIsFavorited", () => {
   test("setFavorited で追加・解除すると isFavorited に反映される", async () => {
     getFavoritesMock.mockResolvedValue([dto]);
 
-    const { result } = renderHook(() => useIsFavorited());
+    const { result } = renderHook(() => useIsFavorited(true));
     await waitFor(() => expect(result.current.isFavorited(1)).toBe(true));
 
     act(() => {
@@ -167,7 +167,7 @@ describe("useIsFavorited", () => {
     const d = deferred<ApiWorldHeritageDto[]>();
     getFavoritesMock.mockImplementation(() => d.promise);
 
-    const { result } = renderHook(() => useIsFavorited());
+    const { result } = renderHook(() => useIsFavorited(true));
     act(() => result.current.setFavorited(2, true));
 
     await act(async () => {
@@ -177,5 +177,12 @@ describe("useIsFavorited", () => {
 
     await waitFor(() => expect(result.current.isFavorited(1)).toBe(true));
     expect(result.current.isFavorited(2)).toBe(true);
+  });
+
+  test("enabled=false の場合は API を呼ばず、読み込み中にもならない", () => {
+    const { result } = renderHook(() => useIsFavorited(false));
+
+    expect(getFavoritesMock).not.toHaveBeenCalled();
+    expect(result.current.isLoading).toBe(false);
   });
 });
