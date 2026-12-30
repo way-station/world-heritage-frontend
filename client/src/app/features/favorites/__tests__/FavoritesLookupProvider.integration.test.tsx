@@ -68,4 +68,17 @@ describe("FavoritesLookupProvider (integration)", () => {
 
     expect(screen.getByTestId("state")).toHaveTextContent("not-favorited");
   });
+
+  test("ログイン済みの初回ロードで、お気に入りの取得は 1 回だけ", async () => {
+    await renderApp();
+
+    expect(getFavoritesMock).toHaveBeenCalledTimes(1);
+  });
+
+  test("トークンが無効で未ログインになる場合は、お気に入りを取得しない", async () => {
+    getCurrentUserMock.mockResolvedValue(null);
+    await renderApp();
+
+    expect(getFavoritesMock).not.toHaveBeenCalled();
+  });
 });
