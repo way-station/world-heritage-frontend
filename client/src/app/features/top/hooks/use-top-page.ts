@@ -10,6 +10,7 @@ import type {
 } from "../../../../domain/types";
 import { fetchTopPage } from "@features/top/apis";
 import { useLocale } from "@shared/locale/LocaleHooks.ts";
+import { isAbortError } from "@shared/utils/is-abort-error.ts";
 
 type State = {
   data: WorldHeritageVm[];
@@ -95,14 +96,7 @@ export function useTopPage(args: { currentPage: number; perPage: number; order?:
         .catch((e: unknown) => {
           if (!mountedRef.current) return;
 
-          if (
-            typeof e === "object" &&
-            e !== null &&
-            "name" in e &&
-            (e as { name: unknown }).name === "AbortError"
-          ) {
-            return;
-          }
+          if (isAbortError(e)) return;
 
           setState((prev) => ({
             ...prev,

@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { deleteUser } from "../apis";
-
-const isAbortError = (element: unknown): boolean => {
-  return element instanceof DOMException && element.name === "AbortError";
-};
+import { isAbortError } from "@shared/utils/is-abort-error.ts";
 
 export function useDeleteUser() {
   const [done, setDone] = useState(false);

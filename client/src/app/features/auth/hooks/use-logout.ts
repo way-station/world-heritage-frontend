@@ -2,10 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { logout } from "../apis";
 import { getStoredToken } from "@shared/auth/token-storage.ts";
 import { useAuth } from "@shared/auth/AuthHooks.ts";
-
-const isAbortError = (e: unknown): boolean => {
-  return e instanceof DOMException && e.name === "AbortError";
-};
+import { isAbortError } from "@shared/utils/is-abort-error.ts";
 
 export function useLogout() {
   const { clearAuth } = useAuth();

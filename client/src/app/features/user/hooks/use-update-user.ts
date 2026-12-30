@@ -4,10 +4,7 @@ import { toUpdateUserRequest } from "../mapper/to-update-user-request";
 import { toUserProfile } from "../mapper/to-user-profile";
 import type { UpdateUserFormValues } from "../mapper/to-update-user-request";
 import type { UserProfile } from "../types";
-
-const isAbortError = (element: unknown): boolean => {
-  return element instanceof DOMException && element.name === "AbortError";
-};
+import { isAbortError } from "@shared/utils/is-abort-error.ts";
 
 export function useUpdateUser() {
   const [data, setData] = useState<UserProfile | null>(null);

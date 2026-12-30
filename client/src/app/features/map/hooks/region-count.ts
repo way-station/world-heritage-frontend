@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { fetchRegionCount } from "../apis";
 import type { RegionCount } from "../../../../domain/types.ts";
+import { isAbortError } from "@shared/utils/is-abort-error.ts";
 
 type State = {
   data: RegionCount[];
@@ -25,7 +26,7 @@ export function useRegionCount() {
         setState({ data, isLoading: false, error: null });
       })
       .catch((error) => {
-        if (error.name === "AbortError") return;
+        if (isAbortError(error)) return;
         setState({ data: [], isLoading: false, error });
       });
 

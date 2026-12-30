@@ -3,12 +3,9 @@ import type { ReactNode } from "react";
 import { getCurrentUser } from "@features/auth/apis";
 import type { ApiCurrentUserDto } from "@features/auth/apis/auth-api.ts";
 import { getStoredToken, clearStoredToken } from "./token-storage.ts";
+import { isAbortError } from "../utils/is-abort-error.ts";
 
 export type AuthUser = ApiCurrentUserDto;
-
-const isAbortError = (e: unknown): boolean => {
-  return e instanceof DOMException && e.name === "AbortError";
-};
 
 const AuthContext = createContext<
   | {
