@@ -88,7 +88,7 @@ describe("useCreateUser", () => {
 
     const { result } = renderHook(() => useCreateUser());
 
-    let submitPromise!: Promise<void>;
+    let submitPromise!: Promise<boolean>;
     act(() => {
       submitPromise = result.current.submit(formValues);
     });
@@ -119,7 +119,7 @@ describe("useCreateUser", () => {
     const { result } = renderHook(() => useCreateUser());
 
     const boom = new Error("boom");
-    let submitPromise!: Promise<void>;
+    let submitPromise!: Promise<boolean>;
     act(() => {
       submitPromise = result.current.submit(formValues);
     });
@@ -140,7 +140,7 @@ describe("useCreateUser", () => {
 
     const { result } = renderHook(() => useCreateUser());
 
-    let submitPromise!: Promise<void>;
+    let submitPromise!: Promise<boolean>;
     act(() => {
       submitPromise = result.current.submit(formValues);
     });
@@ -173,7 +173,7 @@ describe("useCreateUser", () => {
 
     await waitFor(() => expect(signals).toHaveLength(1));
 
-    let secondSubmit!: Promise<void>;
+    let secondSubmit!: Promise<boolean>;
     act(() => {
       secondSubmit = result.current.submit(formValues);
     });

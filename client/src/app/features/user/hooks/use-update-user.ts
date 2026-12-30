@@ -1,40 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from "react";
 import { updateUser } from "../apis";
 import { toUpdateUserRequest } from "../mapper/to-update-user-request";
 import { toUserProfile } from "../mapper/to-user-profile";
 import type { UpdateUserFormValues } from "../mapper/to-update-user-request";
-import type { UserProfile } from "../types";
-import { isAbortError } from "@shared/utils/is-abort-error.ts";
+import { useAsyncMutation } from "@shared/hooks/use-async-mutation.ts";
+
+const update = async (signal: AbortSignal, id: number, values: UpdateUserFormValues) =>
+  toUserProfile(await updateUser(id, toUpdateUserRequest(values), { signal }));
 
 export function useUpdateUser() {
-  const [data, setData] = useState<UserProfile | null>(null);
-  const [isLoading, setLoading] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-  const abortRef = useRef<AbortController | null>(null);
-
-  useEffect(() => {
-    return () => abortRef.current?.abort();
-  }, []);
-
-  const submit = useCallback(async (id: number, values: UpdateUserFormValues) => {
-    abortRef.current?.abort();
-    const abortController = new AbortController();
-    abortRef.current = abortController;
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      const updated = await updateUser(id, toUpdateUserRequest(values), {
-        signal: abortController.signal,
-      });
-      setData(toUserProfile(updated));
-    } catch (error) {
-      if (!isAbortError(error)) setError(error);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const { submit, data, isLoading, error } = useAsyncMutation(update);
 
   return { submit, data, isLoading, error };
 }
