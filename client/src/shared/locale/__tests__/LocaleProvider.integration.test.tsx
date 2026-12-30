@@ -84,4 +84,12 @@ describe("LocaleProvider", () => {
     renderAt("/?lang=fr");
     expect(locale()).toBe("ja");
   });
+
+  test("<html lang> を現在のロケールに合わせる", () => {
+    renderAt("/");
+    expect(document.documentElement.lang).toBe("en");
+
+    toggle();
+    expect(document.documentElement.lang).toBe("ja");
+  });
 });

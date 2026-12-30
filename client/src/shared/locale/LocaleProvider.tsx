@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useMemo, useState } from "react";
+import React, { createContext, useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { Locale } from "../../domain/criteria.ts";
@@ -22,6 +22,10 @@ export const LocaleProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   if (urlLocale !== null && urlLocale !== lastLocale) setLastLocale(urlLocale);
 
   const locale = urlLocale ?? lastLocale;
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   const setLocale = useCallback(
     (next: Locale) => {
