@@ -9,6 +9,8 @@ const isAbortError = (element: unknown): boolean => {
 
 export function useIsFavorited() {
   const [lookup, setLookup] = useState<FavoriteIdLookup>({});
+  // 取得結果とは別に持ち、取得中に追加・解除しても後から届いた応答で上書きされないようにする。
+  const [changes, setChanges] = useState<Record<number, boolean>>({});
   const [isLoading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -37,7 +39,14 @@ export function useIsFavorited() {
     return () => abortController.abort();
   }, []);
 
-  const isFavorited = useCallback((heritageId: number) => Boolean(lookup[heritageId]), [lookup]);
+  const isFavorited = useCallback(
+    (heritageId: number) => changes[heritageId] ?? Boolean(lookup[heritageId]),
+    [changes, lookup],
+  );
 
-  return { isFavorited, isLoading, error };
+  const setFavorited = useCallback((heritageId: number, favorited: boolean) => {
+    setChanges((current) => ({ ...current, [heritageId]: favorited }));
+  }, []);
+
+  return { isFavorited, setFavorited, isLoading, error };
 }

@@ -5,6 +5,7 @@ import { useIsFavorited } from "./hooks/use-is-favorited";
 
 type FavoritesLookupContextValue = {
   isFavorited: (heritageId: number) => boolean;
+  setFavorited: (heritageId: number, favorited: boolean) => void;
   isLoading: boolean;
   error: unknown;
 };
@@ -12,9 +13,12 @@ type FavoritesLookupContextValue = {
 const FavoritesLookupContext = createContext<FavoritesLookupContextValue | undefined>(undefined);
 
 function FavoritesLookupInner({ children }: { children: ReactNode }) {
-  const { isFavorited, isLoading, error } = useIsFavorited();
+  const { isFavorited, setFavorited, isLoading, error } = useIsFavorited();
 
-  const value = useMemo(() => ({ isFavorited, isLoading, error }), [isFavorited, isLoading, error]);
+  const value = useMemo(
+    () => ({ isFavorited, setFavorited, isLoading, error }),
+    [isFavorited, setFavorited, isLoading, error],
+  );
 
   return (
     <FavoritesLookupContext.Provider value={value}>{children}</FavoritesLookupContext.Provider>
