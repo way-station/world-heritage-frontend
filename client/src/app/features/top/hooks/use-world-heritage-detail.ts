@@ -1,70 +1,20 @@
-import * as React from "react";
+import { useCallback } from "react";
 import { toWorldHeritageDetailVm } from "@features/heritages/mappers/to-world-heritage-detail-vm";
-import type { WorldHeritageDetailVm } from "../../../../domain/types.ts";
 import { fetchWorldHeritageDetail } from "../apis";
 import { useLocale } from "@shared/locale/LocaleHooks.ts";
-import { isAbortError } from "@shared/utils/is-abort-error.ts";
+import { useAsyncQuery } from "@shared/hooks/use-async-query.ts";
 
 export function useWorldHeritageDetail(id: string | null | undefined) {
   const { locale } = useLocale();
-  const [state, setState] = React.useState<{
-    data: WorldHeritageDetailVm | null;
-    loading: boolean;
-    error: unknown;
-  }>({
-    data: null,
-    loading: false,
-    error: null,
-  });
 
-  const abortRef = React.useRef<AbortController | null>(null);
-  const reqIdRef = React.useRef(0);
+  const fetchDetail = useCallback(
+    async (signal: AbortSignal) => {
+      if (!id) return null;
+      return toWorldHeritageDetailVm(await fetchWorldHeritageDetail(id, { signal }), locale);
+    },
+    [id, locale],
+  );
+  const { data, isLoading, error, refetch } = useAsyncQuery(fetchDetail, { enabled: Boolean(id) });
 
-  const load = React.useCallback(() => {
-    if (!id) {
-      abortRef.current?.abort();
-      abortRef.current = null;
-      setState({ data: null, loading: false, error: null });
-      return;
-    }
-
-    // increment request ID for each load to identify the latest request
-    reqIdRef.current += 1;
-    const reqId = reqIdRef.current;
-
-    // former request is still in-flight, abort it
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-
-    setState((state) => ({ ...state, loading: true, error: null }));
-
-    fetchWorldHeritageDetail(id, { signal: controller.signal })
-      .then((dto) => toWorldHeritageDetailVm(dto, locale))
-      .then((vm) => {
-        // prepare for the next request
-        if (reqId !== reqIdRef.current) return;
-        setState({ data: vm, loading: false, error: null });
-      })
-      .catch((err: unknown) => {
-        if (isAbortError(err)) return;
-        if (reqId !== reqIdRef.current) return;
-        setState({ data: null, loading: false, error: err });
-      });
-  }, [id, locale]);
-
-  React.useEffect(() => {
-    load();
-    return () => {
-      abortRef.current?.abort();
-    };
-  }, [load]);
-
-  return {
-    item: state.data,
-    reload: load,
-    isLoading: state.loading,
-    isError: state.error != null,
-    error: state.error,
-  };
+  return { item: data, reload: refetch, isLoading, isError: error != null, error };
 }
