@@ -7,7 +7,7 @@ jest.mock("@features/auth/apis", () => ({
 }));
 
 import { StrictMode } from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { AuthProvider } from "../AuthProvider";
 import { useAuth } from "../AuthHooks";
 import type { ApiCurrentUserDto } from "@features/auth/apis/auth-api.ts";
@@ -26,6 +26,19 @@ function Probe({ log }: { log: LogEntry[] }) {
   log.push({ isLoading, user });
   return <div data-testid="state">{isLoading ? "loading" : user ? "authed" : "guest"}</div>;
 }
+
+function ClearButton() {
+  const { clearAuth } = useAuth();
+  return <button onClick={clearAuth}>clear</button>;
+}
+
+const renderProvider = () =>
+  render(
+    <AuthProvider>
+      <Probe log={[]} />
+      <ClearButton />
+    </AuthProvider>,
+  );
 
 describe("AuthProvider", () => {
   beforeEach(() => {
@@ -69,5 +82,24 @@ describe("AuthProvider", () => {
 
     const wronglyReportedLoggedOut = log.some((entry) => !entry.isLoading && entry.user === null);
     expect(wronglyReportedLoggedOut).toBe(false);
+  });
+
+  it("clears both the stored token and the user with a single clearAuth call", async () => {
+    getCurrentUserMock.mockResolvedValue(user);
+    renderProvider();
+    await waitFor(() => expect(screen.getByTestId("state").textContent).toBe("authed"));
+
+    fireEvent.click(screen.getByRole("button", { name: "clear" }));
+
+    expect(screen.getByTestId("state").textContent).toBe("guest");
+    expect(localStorage.getItem("auth_token")).toBeNull();
+  });
+
+  it("clears the stored token when the token is no longer valid", async () => {
+    getCurrentUserMock.mockResolvedValue(null);
+    renderProvider();
+
+    await waitFor(() => expect(screen.getByTestId("state").textContent).toBe("guest"));
+    expect(localStorage.getItem("auth_token")).toBeNull();
   });
 });
