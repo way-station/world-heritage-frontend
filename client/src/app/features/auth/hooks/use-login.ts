@@ -4,10 +4,7 @@ import { toLoginRequest } from "../mapper/to-login-request";
 import { setStoredToken } from "@shared/auth/token-storage.ts";
 import { useAuth } from "@shared/auth/AuthHooks.ts";
 import type { LoginFormValues } from "../types";
-
-const isAbortError = (e: unknown): boolean => {
-  return e instanceof DOMException && e.name === "AbortError";
-};
+import { isAbortError } from "@shared/utils/is-abort-error.ts";
 
 export function useLogin() {
   const { setUser } = useAuth();

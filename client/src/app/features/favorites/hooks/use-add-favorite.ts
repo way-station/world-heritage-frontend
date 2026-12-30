@@ -1,10 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { addFavorite } from "../apis";
 import { getStoredToken } from "@shared/auth/token-storage.ts";
-
-const isAbortError = (element: unknown): boolean => {
-  return element instanceof DOMException && element.name === "AbortError";
-};
+import { isAbortError } from "@shared/utils/is-abort-error.ts";
 
 export function useAddFavorite() {
   const [isAdded, setIsAdded] = useState(false);

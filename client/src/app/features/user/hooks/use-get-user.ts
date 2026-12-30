@@ -2,10 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { getUser } from "../apis";
 import { toUserProfile } from "../mapper/to-user-profile";
 import type { UserProfile } from "../types";
-
-const isAbortError = (e: unknown): boolean => {
-  return e instanceof DOMException && e.name === "AbortError";
-};
+import { isAbortError } from "@shared/utils/is-abort-error.ts";
 
 export function useGetUser(id: number) {
   const [data, setData] = useState<UserProfile | null>(null);

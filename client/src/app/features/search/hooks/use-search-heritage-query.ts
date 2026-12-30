@@ -3,10 +3,7 @@ import type { HeritageSearchParams } from "../../../../domain/types.ts";
 import { fetchSearchHeritagesResult } from "../apis";
 import type { SearchParams } from "../apis/search-api";
 import type { ApiWorldHeritageDto, ListResult } from "../../../../domain/types";
-
-const isAbortError = (e: unknown): boolean => {
-  return e instanceof DOMException && e.name === "AbortError";
-};
+import { isAbortError } from "@shared/utils/is-abort-error.ts";
 
 const toSearchParams = (params: HeritageSearchParams): SearchParams => ({
   keyword: params.search_query ?? undefined,

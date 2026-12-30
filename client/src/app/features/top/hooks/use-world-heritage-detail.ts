@@ -3,14 +3,7 @@ import { toWorldHeritageDetailVm } from "@features/heritages/mappers/to-world-he
 import type { WorldHeritageDetailVm } from "../../../../domain/types.ts";
 import { fetchWorldHeritageDetail } from "../apis";
 import { useLocale } from "@shared/locale/LocaleHooks.ts";
-
-function isAbortError(err: unknown): boolean {
-  if (typeof err !== "object" || err === null) return false;
-  return (
-    ("name" in err && err.name === "AbortError") ||
-    ("message" in err && err.message === "The user aborted a request.")
-  );
-}
+import { isAbortError } from "@shared/utils/is-abort-error.ts";
 
 export function useWorldHeritageDetail(id: string | null | undefined) {
   const { locale } = useLocale();

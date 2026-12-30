@@ -3,10 +3,7 @@ import { createUser } from "../apis";
 import { toCreateUserRequest } from "../mapper/to-create-user-request";
 import type { ApiUserDto } from "../apis/user-api";
 import type { CreateUserFormValues } from "../types";
-
-const isAbortError = (e: unknown): boolean => {
-  return e instanceof DOMException && e.name === "AbortError";
-};
+import { isAbortError } from "@shared/utils/is-abort-error.ts";
 
 export function useCreateUser() {
   const [data, setData] = useState<ApiUserDto | null>(null);

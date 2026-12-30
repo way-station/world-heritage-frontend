@@ -4,10 +4,7 @@ import { toWorldHeritageListVm } from "@features/heritages/mappers/to-world-heri
 import { useLocale } from "@shared/locale/LocaleHooks.ts";
 import { getStoredToken } from "@shared/auth/token-storage.ts";
 import type { WorldHeritageVm } from "../../../../domain/types.ts";
-
-const isAbortError = (element: unknown): boolean => {
-  return element instanceof DOMException && element.name === "AbortError";
-};
+import { isAbortError } from "@shared/utils/is-abort-error.ts";
 
 export function useFavorites() {
   const { locale } = useLocale();
