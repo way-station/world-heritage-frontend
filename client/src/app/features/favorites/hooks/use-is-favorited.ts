@@ -7,9 +7,11 @@ const isAbortError = (element: unknown): boolean => {
   return element instanceof DOMException && element.name === "AbortError";
 };
 
-export function useIsFavorited() {
+export function useIsFavorited(enabled: boolean) {
   const [lookup, setLookup] = useState<FavoriteIdLookup>({});
-  const [isLoading, setLoading] = useState(true);
+  // 取得結果とは別に持ち、取得中に追加・解除しても後から届いた応答で上書きされないようにする。
+  const [changes, setChanges] = useState<Record<number, boolean>>({});
+  const [isLoading, setLoading] = useState(enabled);
   const [error, setError] = useState<unknown>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -20,7 +22,7 @@ export function useIsFavorited() {
     setLoading(true);
     setError(null);
 
-    const token = getStoredToken();
+    const token = enabled ? getStoredToken() : null;
     if (!token) {
       setLookup({});
       setLoading(false);
@@ -35,9 +37,16 @@ export function useIsFavorited() {
       .finally(() => setLoading(false));
 
     return () => abortController.abort();
+  }, [enabled]);
+
+  const isFavorited = useCallback(
+    (heritageId: number) => changes[heritageId] ?? Boolean(lookup[heritageId]),
+    [changes, lookup],
+  );
+
+  const setFavorited = useCallback((heritageId: number, favorited: boolean) => {
+    setChanges((current) => ({ ...current, [heritageId]: favorited }));
   }, []);
 
-  const isFavorited = useCallback((heritageId: number) => Boolean(lookup[heritageId]), [lookup]);
-
-  return { isFavorited, isLoading, error };
+  return { isFavorited, setFavorited, isLoading, error };
 }
