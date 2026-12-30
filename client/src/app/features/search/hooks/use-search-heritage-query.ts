@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import type { HeritageSearchParams } from "../../../../domain/types.ts";
 import { fetchSearchHeritagesResult } from "../apis";
 import type { SearchParams } from "../apis/search-api";
-import type { ApiWorldHeritageDto, ListResult } from "../../../../domain/types";
-import { isAbortError } from "@shared/utils/is-abort-error.ts";
+import { useAsyncQuery } from "@shared/hooks/use-async-query.ts";
 
 const toSearchParams = (params: HeritageSearchParams): SearchParams => ({
   keyword: params.search_query ?? undefined,
@@ -26,42 +25,15 @@ export function useHeritageSearchQuery(
   params: HeritageSearchParams,
   { enabled = true }: Options = {},
 ) {
-  const [data, setData] = useState<ListResult<ApiWorldHeritageDto> | null>(null);
-  const [isLoading, setLoading] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-  const [reloadToken, setReloadToken] = useState(0);
-
   // Compare params by value so that callers passing a new object on every render
   // do not trigger an endless refetch loop.
   const requestKey = JSON.stringify(toSearchParams(params));
   const request = useMemo(() => JSON.parse(requestKey) as SearchParams, [requestKey]);
-  const refetch = useCallback(() => setReloadToken((t) => t + 1), []);
 
-  useEffect(() => {
-    if (!enabled) {
-      setData(null);
-      setLoading(false);
-      setError(null);
-      return;
-    }
+  const fetchResult = useCallback(
+    (signal: AbortSignal) => fetchSearchHeritagesResult(request, { signal }),
+    [request],
+  );
 
-    const abortController = new AbortController();
-
-    setLoading(true);
-    setError(null);
-
-    fetchSearchHeritagesResult(request, { signal: abortController.signal })
-      .then((res) => {
-        setData(res);
-      })
-      .catch((e: unknown) => {
-        if (isAbortError(e)) return;
-        setError(e);
-      })
-      .finally(() => setLoading(false));
-
-    return () => abortController.abort();
-  }, [enabled, request, reloadToken]);
-
-  return { data, isLoading, error, refetch };
+  return useAsyncQuery(fetchResult, { enabled });
 }

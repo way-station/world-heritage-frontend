@@ -1,23 +1,14 @@
 import * as React from "react";
 import { toWorldHeritageListVm } from "@features/heritages/mappers/to-world-heritage-vm.ts";
 import type {
-  ApiWorldHeritageDto,
   IdSortOption,
-  ListResult,
   Pagination,
   StudyRegion,
   WorldHeritageVm,
 } from "../../../../domain/types";
 import { fetchTopPage } from "@features/top/apis";
 import { useLocale } from "@shared/locale/LocaleHooks.ts";
-import { isAbortError } from "@shared/utils/is-abort-error.ts";
-
-type State = {
-  data: WorldHeritageVm[];
-  pagination: Pagination;
-  loading: boolean;
-  error: unknown | null;
-};
+import { useAsyncQuery } from "@shared/hooks/use-async-query.ts";
 
 type Filters = {
   category: string | null;
@@ -36,85 +27,23 @@ const initialPagination: Pagination = {
   last_page: 1,
 };
 
+const NO_ITEMS: WorldHeritageVm[] = [];
+
 export function useTopPage(args: { currentPage: number; perPage: number; order?: IdSortOption }) {
   const { currentPage, perPage, order = "asc" } = args;
   const { locale } = useLocale();
 
-  const [state, setState] = React.useState<State>({
-    data: [],
-    pagination: initialPagination,
-    loading: true,
-    error: null,
-  });
-
   const [filters, setFilters] = React.useState<Filters>(initialFilters);
 
-  const abortRef = React.useRef<AbortController | null>(null);
-  const mountedRef = React.useRef(true);
-
-  React.useEffect(() => {
-    mountedRef.current = true;
-
-    return () => {
-      mountedRef.current = false;
-      abortRef.current?.abort();
-    };
-  }, []);
-
-  const load = React.useCallback(
-    (targetPage: number, targetPerPage: number, targetOrder: IdSortOption) => {
-      abortRef.current?.abort();
-
-      const abortController = new AbortController();
-      abortRef.current = abortController;
-
-      setState((prev) => ({
-        ...prev,
-        loading: true,
-        error: null,
-      }));
-
-      fetchTopPage({
-        currentPage: targetPage,
-        perPage: targetPerPage,
-        order: targetOrder,
-        signal: abortController.signal,
-      })
-        .then((res: ListResult<ApiWorldHeritageDto>) => {
-          if (!mountedRef.current) return;
-          if (abortController.signal.aborted) return;
-
-          const vmList = toWorldHeritageListVm(res.items, locale);
-
-          setState({
-            data: vmList,
-            pagination: res.pagination,
-            loading: false,
-            error: null,
-          });
-        })
-        .catch((e: unknown) => {
-          if (!mountedRef.current) return;
-
-          if (isAbortError(e)) return;
-
-          setState((prev) => ({
-            ...prev,
-            loading: false,
-            error: e,
-          }));
-        });
+  const fetchPage = React.useCallback(
+    async (signal: AbortSignal) => {
+      const { items, pagination } = await fetchTopPage({ currentPage, perPage, order, signal });
+      return { items: toWorldHeritageListVm(items, locale), pagination };
     },
-    [locale],
+    [currentPage, perPage, order, locale],
   );
-
-  React.useEffect(() => {
-    load(currentPage, perPage, order);
-  }, [load, currentPage, perPage, order]);
-
-  const reload = React.useCallback(() => {
-    load(currentPage, perPage, order);
-  }, [load, currentPage, perPage, order]);
+  const { data, isLoading, error, refetch } = useAsyncQuery(fetchPage);
+  const rawItems = data?.items ?? NO_ITEMS;
 
   const setCategory = React.useCallback((category: string | null) => {
     setFilters((f) => ({ ...f, category }));
@@ -132,40 +61,40 @@ export function useTopPage(args: { currentPage: number; perPage: number; order?:
 
   const categoryOptions = React.useMemo(() => {
     const set = new Set<string>();
-    for (const it of state.data) {
+    for (const it of rawItems) {
       set.add(it.category);
     }
     return Array.from(set).sort();
-  }, [state.data]);
+  }, [rawItems]);
 
   const regionOptions = React.useMemo(() => {
     const set = new Set<string>();
-    for (const it of state.data) {
+    for (const it of rawItems) {
       set.add(it.region);
     }
     return Array.from(set).sort();
-  }, [state.data]);
+  }, [rawItems]);
 
   const items = React.useMemo(() => {
     const { category, region } = filters;
 
     return !category && !region
-      ? state.data
-      : state.data.filter((it) => {
+      ? rawItems
+      : rawItems.filter((it) => {
           if (category && it.category !== category) return false;
           if (region && it.region !== region) return false;
           return true;
         });
-  }, [state.data, filters]);
+  }, [rawItems, filters]);
 
   return {
     items,
-    rawItems: state.data,
-    pagination: state.pagination,
-    reload,
-    isLoading: state.loading,
-    isError: state.error != null,
-    error: state.error,
+    rawItems,
+    pagination: data?.pagination ?? initialPagination,
+    reload: refetch,
+    isLoading,
+    isError: error != null,
+    error,
     filters,
     setCategory,
     setRegion,

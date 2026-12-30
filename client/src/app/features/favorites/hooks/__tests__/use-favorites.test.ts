@@ -208,4 +208,21 @@ describe("useFavorites", () => {
 
     expect(signals[0]?.aborted).toBe(true);
   });
+
+  test("差し替え時は、新しいリクエストが終わるまで isLoading=true のまま", async () => {
+    getFavoritesMock.mockImplementation(
+      (_arg, opts) =>
+        new Promise((_resolve, reject) => {
+          opts?.signal?.addEventListener("abort", () =>
+            reject(new DOMException("Aborted", "AbortError")),
+          );
+        }),
+    );
+
+    const { result } = renderHook(() => useFavorites());
+    await act(async () => result.current.reload());
+
+    expect(getFavoritesMock).toHaveBeenCalledTimes(2);
+    expect(result.current.isLoading).toBe(true);
+  });
 });

@@ -84,6 +84,18 @@ describe("useWorldHeritageDetail", () => {
     expect(result.current.isError).toBe(false);
   });
 
+  test("最初のレンダーから読み込み中になり、「未検出」の状態を挟まない", () => {
+    fetchWorldHeritageDetailMock.mockImplementation(() => new Promise(() => {}));
+    const loadings: boolean[] = [];
+
+    renderHook(() => {
+      loadings.push(useWorldHeritageDetail("1").isLoading);
+    });
+
+    expect(loadings.length).toBeGreaterThan(0);
+    expect(loadings.every(Boolean)).toBe(true);
+  });
+
   test("成功パス: fetch -> map -> state 反映", async () => {
     const raw: ApiWorldHeritageDetailDto = {
       id: 1,

@@ -180,4 +180,23 @@ describe("useGetUser", () => {
 
     expect(signals[0]?.aborted).toBe(true);
   });
+
+  test("差し替え時は、新しいリクエストが終わるまで isLoading=true のまま", async () => {
+    getUserMock.mockImplementation(
+      (_arg, opts) =>
+        new Promise((_resolve, reject) => {
+          opts?.signal?.addEventListener("abort", () =>
+            reject(new DOMException("Aborted", "AbortError")),
+          );
+        }),
+    );
+
+    const { result, rerender } = renderHook(({ id }) => useGetUser(id), {
+      initialProps: { id: 1 },
+    });
+    await act(async () => rerender({ id: 2 }));
+
+    expect(getUserMock).toHaveBeenCalledTimes(2);
+    expect(result.current.isLoading).toBe(true);
+  });
 });
