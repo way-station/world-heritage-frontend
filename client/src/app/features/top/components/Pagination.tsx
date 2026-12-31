@@ -1,4 +1,5 @@
 import type { MouseEvent } from "react";
+import { useText } from "@shared/locale/ui-text.ts";
 
 function clamp(n: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, n));
@@ -54,6 +55,7 @@ export function Pagination({
   windowSize?: number;
   simple?: boolean;
 }) {
+  const text = useText();
   const last = Math.max(1, lastPage);
   const current = clamp(currentPage, 1, last);
 
@@ -87,16 +89,16 @@ export function Pagination({
     "dark:bg-zinc-800 dark:text-zinc-100 dark:ring-zinc-700";
 
   return (
-    <nav className="flex flex-wrap items-center justify-center gap-2" aria-label="Pagination">
+    <nav className="flex flex-wrap items-center justify-center gap-2" aria-label={text.pagination}>
       <button
         type="button"
         disabled={disabled || current <= 1}
         onClick={() => go(current - 1)}
         className={navBtn}
-        aria-label="Previous page"
+        aria-label={text.paginationPreviousPage}
       >
         <span aria-hidden="true">←</span>
-        <span>Previous</span>
+        <span>{text.paginationPrevious}</span>
       </button>
 
       {!simple && (
@@ -118,7 +120,7 @@ export function Pagination({
                 onClick={onClickNumber(it)}
                 className={`${pageBtnBase} ${it === current ? pageBtnActive : ""} disabled:opacity-100`}
                 aria-current={it === current ? "page" : undefined}
-                aria-label={`Page ${it}`}
+                aria-label={`${text.paginationPage} ${it}`}
               >
                 {it}
               </button>
@@ -132,16 +134,19 @@ export function Pagination({
         disabled={disabled || current >= last}
         onClick={() => go(current + 1)}
         className={navBtn}
-        aria-label="Next page"
+        aria-label={text.paginationNextPage}
       >
-        <span>Next</span>
+        <span>{text.paginationNext}</span>
         <span aria-hidden="true">→</span>
       </button>
 
       <span className="ml-2 text-xs text-zinc-400 dark:text-zinc-500">
-        Page <span className="text-zinc-600 dark:text-zinc-300">{current}</span> / {last}
+        {text.paginationPage} <span className="text-zinc-600 dark:text-zinc-300">{current}</span> /{" "}
+        {last}
         <span className="ml-2">·</span>
-        <span className="ml-2">per {perPage}</span>
+        <span className="ml-2">
+          {text.paginationPer} {perPage}
+        </span>
       </span>
     </nav>
   );
