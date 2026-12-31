@@ -2,6 +2,7 @@ import * as React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import type { WorldHeritageVm } from "../../../../../domain/types.ts";
+import { LocaleProvider } from "@shared/locale/LocaleProvider.tsx";
 
 const navigateMock = jest.fn();
 
@@ -123,7 +124,9 @@ describe("TopPageContainer", () => {
 
     render(
       <MemoryRouter>
-        <TopPageContainer />
+        <LocaleProvider>
+          <TopPageContainer />
+        </LocaleProvider>
       </MemoryRouter>,
     );
 
@@ -145,7 +148,9 @@ describe("TopPageContainer", () => {
 
     render(
       <MemoryRouter>
-        <TopPageContainer />
+        <LocaleProvider>
+          <TopPageContainer />
+        </LocaleProvider>
       </MemoryRouter>,
     );
 
@@ -168,7 +173,9 @@ describe("TopPageContainer", () => {
 
     render(
       <MemoryRouter>
-        <TopPageContainer />
+        <LocaleProvider>
+          <TopPageContainer />
+        </LocaleProvider>
       </MemoryRouter>,
     );
 

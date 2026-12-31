@@ -5,10 +5,12 @@ import { HeritageDetailLayout } from "../components/heritage-detail/HeritageDeta
 import BreadcrumbContext from "@features/breadcrumbs/BreadCrumbProvider";
 import { Spinner } from "@shared/uis/Spinner.tsx";
 import { ErrorPanel } from "@shared/uis/ErrorPanel.tsx";
+import { useText } from "@shared/locale/ui-text.ts";
 
 export function WorldHeritageDetailContainer() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const text = useText();
 
   useEffect(() => {
     if (!id) navigate("/heritages", { replace: true });
@@ -30,9 +32,9 @@ export function WorldHeritageDetailContainer() {
   if (isError) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-12">
-        <ErrorPanel message="Failed to load this site." onRetry={reload} />
+        <ErrorPanel message={text.siteLoadError} onRetry={reload} />
         <div className="mt-4 text-center">
-          <button onClick={() => navigate("/heritages")}>Back to World Heritages</button>
+          <button onClick={() => navigate("/heritages")}>{text.backToWorldHeritages}</button>
         </div>
       </div>
     );
@@ -41,8 +43,8 @@ export function WorldHeritageDetailContainer() {
   if (!item) {
     return (
       <div>
-        <p>Not found.</p>
-        <button onClick={() => navigate("/heritages")}>Back to World Heritages</button>
+        <p>{text.siteNotFound}</p>
+        <button onClick={() => navigate("/heritages")}>{text.backToWorldHeritages}</button>
       </div>
     );
   }
