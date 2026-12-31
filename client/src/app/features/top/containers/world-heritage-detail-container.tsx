@@ -23,9 +23,13 @@ export function WorldHeritageDetailContainer() {
   const { setLabel } = breadcrumbCtx;
 
   useEffect(() => {
-    const label = isLoading ? "Loading…" : isError ? "Failed to load" : (item?.name ?? "Details");
+    const label = isLoading
+      ? text.breadcrumbLoading
+      : isError
+        ? text.breadcrumbLoadError
+        : (item?.title ?? text.breadcrumbDetails);
     setLabel("/heritages/:id", label);
-  }, [setLabel, isLoading, isError, item?.name]);
+  }, [setLabel, isLoading, isError, item?.title, text]);
 
   if (isLoading) return <Spinner />;
 
