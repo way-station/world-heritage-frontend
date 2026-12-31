@@ -7,6 +7,7 @@ import { HeritageCard } from "@features/top/cards/HeritageCard";
 import { Pagination } from "@features/top/components/Pagination.tsx";
 import { BreadcrumbList } from "@shared/components/BreadcrumbList.tsx";
 import { LocaleToggle } from "@shared/locale/LocaleToggle.tsx";
+import { Spinner } from "@shared/uis/Spinner.tsx";
 import { useText } from "@shared/locale/ui-text.ts";
 
 type Props = {
@@ -14,6 +15,7 @@ type Props = {
   items: WorldHeritageVm[];
   pagination: SearchResultsPagination | null;
   rangeText: string;
+  isLoading?: boolean;
   onClickItem?: (id: number) => void;
   onPrev?: () => void;
   onNext?: () => void;
@@ -26,6 +28,7 @@ export default function SearchResultsPage({
   items,
   pagination,
   rangeText,
+  isLoading = false,
   onClickItem,
   onPageChange,
   onBackToAllSites,
@@ -80,7 +83,9 @@ export default function SearchResultsPage({
       <div className="pt-8">
         <BreadcrumbList />
 
-        {items.length === 0 ? (
+        {isLoading ? (
+          <Spinner />
+        ) : items.length === 0 ? (
           <div className="py-20 text-center">
             <p className="text-sm text-zinc-600">{text.noSitesFound}</p>
           </div>
@@ -102,7 +107,7 @@ export default function SearchResultsPage({
             perPage={pagination.per_page}
             lastPage={pagination.last_page}
             onChange={onPageChange ?? (() => {})}
-            disabled={false}
+            disabled={isLoading}
           />
         </div>
       ) : null}
