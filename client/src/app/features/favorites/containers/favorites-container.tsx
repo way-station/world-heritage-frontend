@@ -51,11 +51,9 @@ function FavoritesContent() {
   }
 
   if (error) {
-    const message = error instanceof Error ? error.message : text.favoritesError;
-
     return (
       <main className="mx-auto max-w-2xl px-4 py-12">
-        <ErrorPanel message={message} onRetry={reload} />
+        <ErrorPanel message={text.favoritesError} onRetry={reload} />
       </main>
     );
   }

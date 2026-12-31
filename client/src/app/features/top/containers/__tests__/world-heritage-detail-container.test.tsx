@@ -8,6 +8,7 @@ import { WorldHeritageDetailContainer } from "../world-heritage-detail-container
 import { useWorldHeritageDetail } from "../../hooks/use-world-heritage-detail";
 import type { WorldHeritageVm } from "../../../../../domain/types";
 import { BreadcrumbProvider } from "@features/breadcrumbs/BreadCrumbProvider";
+import { LocaleProvider } from "@shared/locale/LocaleProvider.tsx";
 
 jest.mock("@features/breadcrumbs/BreadCrumbProvider", () => {
   type BreadcrumbMap = Record<string, string>;
@@ -64,9 +65,11 @@ const renderWithRoute = (path: "/heritages" | "/heritages/:id", initialEntry: st
   render(
     <BreadcrumbProvider>
       <MemoryRouter initialEntries={[initialEntry]}>
-        <Routes>
-          <Route path={path} element={<WorldHeritageDetailContainer />} />
-        </Routes>
+        <LocaleProvider>
+          <Routes>
+            <Route path={path} element={<WorldHeritageDetailContainer />} />
+          </Routes>
+        </LocaleProvider>
       </MemoryRouter>
     </BreadcrumbProvider>,
   );
@@ -124,6 +127,29 @@ describe("WorldHeritageDetailContainer", () => {
 
     expect(screen.getByText("Not found.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Back to World Heritages" })).toBeInTheDocument();
+  });
+
+  test("日本語表示ではエラー画面が日本語になる", () => {
+    useWorldHeritageDetailMock.mockReturnValue({
+      item: null,
+      isLoading: false,
+      isError: true,
+      error: new Error("boom"),
+      reload: jest.fn(),
+    });
+
+    renderWithRoute("/heritages/:id", "/heritages/1?lang=ja");
+
+    expect(screen.getByText("遺産情報の取得に失敗しました。")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "再試行" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "世界遺産一覧に戻る" })).toBeInTheDocument();
+  });
+
+  test("日本語表示では未検出画面が日本語になる", () => {
+    renderWithRoute("/heritages/:id", "/heritages/1?lang=ja");
+
+    expect(screen.getByText("遺産が見つかりませんでした。")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "世界遺産一覧に戻る" })).toBeInTheDocument();
   });
 
   test("成功時には HeritageDetailLayout を表示し、item を渡す", () => {
