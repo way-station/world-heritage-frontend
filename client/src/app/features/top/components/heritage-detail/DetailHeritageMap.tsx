@@ -3,6 +3,7 @@ import { divIcon } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import { useText } from "@shared/locale/ui-text.ts";
+import { MAP_TILES } from "@features/constants/map-tiles.ts";
 
 const isValidCoord = (lat: number | null, lng: number | null): lat is number =>
   lat !== null && lng !== null && lat !== 0 && lng !== 0;
@@ -50,10 +51,7 @@ export function DetailHeritageMap({
         scrollWheelZoom={true}
         zoomControl={true}
       >
-        <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>'
-        />
+        <TileLayer url={MAP_TILES.url} attribution={MAP_TILES.attribution} />
         <Marker position={centre} icon={redDiamondIcon} />
       </MapContainer>
     </div>

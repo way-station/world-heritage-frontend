@@ -2,6 +2,7 @@ import { MapContainer, TileLayer, CircleMarker, Tooltip, useMap } from "react-le
 import { useNavigate } from "react-router-dom";
 import { useRegionCount } from "../../map/hooks/region-count";
 import { REGION_CENTRES } from "../../constants/region-centres";
+import { MAP_TILES } from "@features/constants/map-tiles.ts";
 import "leaflet/dist/leaflet.css";
 import { useEffect } from "react";
 import { useText } from "@shared/locale/ui-text.ts";
@@ -34,11 +35,7 @@ export function Map() {
       style={{ height: "400px", width: "100%" }}
       zoomControl={false}
     >
-      {/* English tile via CartoDB */}
-      <TileLayer
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-      />
+      <TileLayer url={MAP_TILES.url} attribution={MAP_TILES.attribution} />
       <DisableInteractions />
       {!isLoading &&
         data.map((item) => (

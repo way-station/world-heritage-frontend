@@ -24,7 +24,9 @@ jest.mock("react-leaflet", () => {
     MapContainer: PassThrough,
     CircleMarker: PassThrough,
     Tooltip: PassThrough,
-    TileLayer: () => null,
+    TileLayer: ({ url, attribution }: { url: string; attribution: string }) => (
+      <div data-testid="tiles" data-url={url} data-attribution={attribution} />
+    ),
     Marker: () => null,
     useMap: () => map,
   };
@@ -56,5 +58,17 @@ describe("map texts", () => {
 
     expect(screen.getByText("Asia: 12")).toBeInTheDocument();
     expect(screen.getByText("Location")).toBeInTheDocument();
+  });
+
+  test("both maps use OpenStreetMap tiles, which need no API key", () => {
+    renderMaps("en");
+
+    const tiles = screen.getAllByTestId("tiles");
+    expect(tiles).toHaveLength(2);
+    tiles.forEach((tile) => {
+      expect(tile.dataset.url).toContain("tile.openstreetmap.org");
+      expect(tile.dataset.attribution).toContain("OpenStreetMap");
+      expect(tile.dataset.attribution).not.toContain("CARTO");
+    });
   });
 });
