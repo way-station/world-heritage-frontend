@@ -110,18 +110,19 @@ describe("FavoritesContainer", () => {
     expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
   });
 
-  it("shows an error panel with a retry action on error", () => {
+  it("shows the translated error message, not the raw one, with a retry action", () => {
     const reloadMock = jest.fn();
     useFavoritesMock.mockReturnValue({
       data: [],
       reload: reloadMock,
       isLoading: false,
-      error: new Error("boom"),
+      error: new Error("HTTP 500"),
     });
 
     renderContainer();
 
-    expect(screen.getByText("boom")).toBeInTheDocument();
+    expect(screen.getByText("Failed to load favorites.")).toBeInTheDocument();
+    expect(screen.queryByText("HTTP 500")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     expect(reloadMock).toHaveBeenCalledTimes(1);
