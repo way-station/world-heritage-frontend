@@ -150,6 +150,20 @@ export function SearchHeritageResultsContainer(): React.ReactElement {
   );
 
   if (isLoading) {
+    // Keep the page and its pagination in place while the next results load.
+    if (isValidListResult(data)) {
+      return (
+        <SearchResultsPage
+          header={header}
+          items={[]}
+          pagination={{ ...data.pagination, current_page: params.current_page }}
+          rangeText=""
+          isLoading
+          onBackToAllSites={handleBackToAllSites}
+        />
+      );
+    }
+
     return (
       <main className="mx-auto max-w-7xl px-4 py-12">
         {header}
