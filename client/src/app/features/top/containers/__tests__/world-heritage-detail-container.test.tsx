@@ -8,6 +8,7 @@ import { WorldHeritageDetailContainer } from "../world-heritage-detail-container
 import { useWorldHeritageDetail } from "../../hooks/use-world-heritage-detail";
 import type { WorldHeritageVm } from "../../../../../domain/types";
 import { BreadcrumbProvider } from "@features/breadcrumbs/BreadCrumbProvider";
+import { LocaleProvider } from "@shared/locale/LocaleProvider.tsx";
 
 jest.mock("@features/breadcrumbs/BreadCrumbProvider", () => {
   type BreadcrumbMap = Record<string, string>;
@@ -64,9 +65,11 @@ const renderWithRoute = (path: "/heritages" | "/heritages/:id", initialEntry: st
   render(
     <BreadcrumbProvider>
       <MemoryRouter initialEntries={[initialEntry]}>
-        <Routes>
-          <Route path={path} element={<WorldHeritageDetailContainer />} />
-        </Routes>
+        <LocaleProvider>
+          <Routes>
+            <Route path={path} element={<WorldHeritageDetailContainer />} />
+          </Routes>
+        </LocaleProvider>
       </MemoryRouter>
     </BreadcrumbProvider>,
   );

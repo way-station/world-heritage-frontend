@@ -1,6 +1,6 @@
 import { matchPath } from "react-router-dom";
 import { breadcrumbMap } from "@features/constants/route-config.ts";
-import type { RouteConfig } from "@shared/types/routes";
+import type { BreadcrumbLabelKey, RouteConfig } from "@shared/types/routes";
 
 export interface BreadcrumbSegment {
   path: string;
@@ -11,6 +11,7 @@ export interface BreadcrumbSegment {
 
 export const getBreadcrumbSegments = (
   pathname: string,
+  staticLabels: Record<BreadcrumbLabelKey, string>,
   dynamicLabels?: Record<string, string>,
 ): BreadcrumbSegment[] => {
   const segments: BreadcrumbSegment[] = [];
@@ -28,7 +29,7 @@ export const getBreadcrumbSegments = (
 
     if (match) {
       const overrideLabel = dynamicLabels?.[step.path];
-      const label = overrideLabel ?? step.label;
+      const label = overrideLabel ?? (step.labelKey ? staticLabels[step.labelKey] : "");
 
       segments.unshift({
         path: match.pathname,

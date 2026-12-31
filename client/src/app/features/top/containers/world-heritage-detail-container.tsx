@@ -5,10 +5,12 @@ import { HeritageDetailLayout } from "../components/heritage-detail/HeritageDeta
 import BreadcrumbContext from "@features/breadcrumbs/BreadCrumbProvider";
 import { Spinner } from "@shared/uis/Spinner.tsx";
 import { ErrorPanel } from "@shared/uis/ErrorPanel.tsx";
+import { useText } from "@shared/locale/ui-text.ts";
 
 export function WorldHeritageDetailContainer() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const text = useText();
 
   useEffect(() => {
     if (!id) navigate("/heritages", { replace: true });
@@ -21,9 +23,13 @@ export function WorldHeritageDetailContainer() {
   const { setLabel } = breadcrumbCtx;
 
   useEffect(() => {
-    const label = isLoading ? "Loading…" : isError ? "Failed to load" : (item?.name ?? "Details");
+    const label = isLoading
+      ? text.breadcrumbLoading
+      : isError
+        ? text.breadcrumbLoadError
+        : (item?.title ?? text.breadcrumbDetails);
     setLabel("/heritages/:id", label);
-  }, [setLabel, isLoading, isError, item?.name]);
+  }, [setLabel, isLoading, isError, item?.title, text]);
 
   if (isLoading) return <Spinner />;
 

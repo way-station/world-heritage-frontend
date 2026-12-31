@@ -123,10 +123,10 @@ export function HeritageDetailLayout({ item }: { item: WorldHeritageDetailVm }) 
   };
 
   useEffect(() => {
-    if (item.id && item.name) {
-      setLabel(`/heritages/${item.id}`, item.name);
+    if (item.id && item.title) {
+      setLabel(`/heritages/${item.id}`, item.title);
     }
-  }, [item.id, item.name, setLabel]);
+  }, [item.id, item.title, setLabel]);
 
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900">
