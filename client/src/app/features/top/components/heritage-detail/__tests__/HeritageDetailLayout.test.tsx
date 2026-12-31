@@ -12,7 +12,7 @@ jest.mock("@shared/locale/LocaleHooks", () => ({
 }));
 
 jest.mock("@features/top/components/heritage-detail/DetailHeritageMap.tsx", () => ({
-  DetailHeritageMap: () => null,
+  DetailHeritageMap: () => <div data-testid="detail-map" />,
 }));
 
 jest.mock("@features/favorites/containers/favorite-button-container.tsx", () => ({
@@ -126,7 +126,7 @@ describe("HeritageDetailLayout tabs", () => {
   test("すべてのタブの移動先が1つずつあり、PC幅で非表示の要素の中に無い", () => {
     const { container } = renderItem({ latitude: 35, longitude: 135, images: [image] });
 
-    expect(tabHrefs()).toEqual(["#content", "#geo-map", "#gallery"]);
+    expect(tabHrefs()).toEqual(["#content", "#gallery", "#geo-map"]);
     tabHrefs().forEach((href) => {
       const targets = container.querySelectorAll(href!);
       expect(targets).toHaveLength(1);
@@ -134,8 +134,17 @@ describe("HeritageDetailLayout tabs", () => {
     });
   });
 
+  test("詳細地図は1か所にだけ表示する", () => {
+    renderItem({ latitude: 35, longitude: 135 });
+
+    expect(screen.getAllByTestId("detail-map")).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: "Location" })).toBeInTheDocument();
+  });
+
   test("座標も画像も無い遺産では、地図とギャラリーのタブを出さない", () => {
     renderItem({ latitude: null, longitude: null, images: [] });
+
+    expect(screen.queryByTestId("detail-map")).not.toBeInTheDocument();
 
     expect(tabHrefs()).toEqual(["#content"]);
   });

@@ -46,18 +46,16 @@ const renderMaps = (lang: "en" | "ja") =>
   );
 
 describe("map texts", () => {
-  test("shows the region name and the map heading in Japanese", () => {
+  test("shows the region name in Japanese", () => {
     renderMaps("ja");
 
     expect(screen.getByText("アジア: 12")).toBeInTheDocument();
-    expect(screen.getByText("所在地")).toBeInTheDocument();
   });
 
-  test("shows the region name and the map heading in English", () => {
+  test("shows the region name in English", () => {
     renderMaps("en");
 
     expect(screen.getByText("Asia: 12")).toBeInTheDocument();
-    expect(screen.getByText("Location")).toBeInTheDocument();
   });
 
   test("both maps use OpenStreetMap tiles, which need no API key", () => {
