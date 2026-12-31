@@ -16,6 +16,8 @@
   "description": "Description",
   "maps": "Maps",
   "location": "Location",
+  "detailMap": "Detailed map",
+  "wideAreaMap": "Wider area",
   "gallery": "Gallery",
   "overview": "Overview",
   "viewOnUnesco": "View on UNESCO",

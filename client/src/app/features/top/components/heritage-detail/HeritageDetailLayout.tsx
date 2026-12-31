@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import type { WorldHeritageDetailVm, SearchValues } from "../../../../../domain/types.ts";
 import { HeritageSubHeader } from "../HeritageSubHeader.tsx";
@@ -17,6 +17,9 @@ import {
   mergeSearchValues,
   toHeritageSearchParams,
 } from "@features/search/mapper/search-values.ts";
+
+// Loaded separately because of the size of the world outline data.
+const WideAreaMap = lazy(() => import("./WideAreaMap.tsx"));
 
 const DEFAULT_SEARCH: SearchValues = {
   region: "",
@@ -51,6 +54,15 @@ function HeritageDetailTabs({
         </a>
       ))}
     </nav>
+  );
+}
+
+function MapFigure({ caption, children }: { caption: string; children: ReactNode }) {
+  return (
+    <figure>
+      <div className="h-[300px] bg-[#eef1f2] md:h-[420px]">{children}</div>
+      <figcaption className="mt-2 text-[13px] text-zinc-600">{caption}</figcaption>
+    </figure>
   );
 }
 
@@ -153,7 +165,21 @@ export function HeritageDetailLayout({ item }: { item: WorldHeritageDetailVm }) 
           // The scroll margin keeps the heading clear of the sticky page header.
           <section id="geo-map" className="scroll-mt-10 pt-16">
             <h2 className="mb-6 text-[28px] font-bold leading-snug">{text.location}</h2>
-            <DetailHeritageMap latitude={item.latitude} longitude={item.longitude} />
+            <div className="grid gap-6 lg:grid-cols-2 lg:gap-4">
+              <MapFigure caption={text.detailMap}>
+                <DetailHeritageMap latitude={item.latitude} longitude={item.longitude} />
+              </MapFigure>
+              <MapFigure caption={text.wideAreaMap}>
+                <Suspense fallback={null}>
+                  <WideAreaMap
+                    latitude={item.latitude!}
+                    longitude={item.longitude!}
+                    region={item.region}
+                    siteName={item.title}
+                  />
+                </Suspense>
+              </MapFigure>
+            </div>
           </section>
         )}
       </main>
