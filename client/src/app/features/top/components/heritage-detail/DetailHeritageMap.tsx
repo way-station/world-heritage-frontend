@@ -4,8 +4,9 @@ import "leaflet/dist/leaflet.css";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import { useText } from "@shared/locale/ui-text.ts";
 
+// (0, 0) means the coordinates are not set; a single 0 is a real position.
 const isValidCoord = (lat: number | null, lng: number | null): lat is number =>
-  lat !== null && lng !== null && lat !== 0 && lng !== 0;
+  lat !== null && lng !== null && !(lat === 0 && lng === 0);
 
 const redDiamondIcon = divIcon({
   className: "",
