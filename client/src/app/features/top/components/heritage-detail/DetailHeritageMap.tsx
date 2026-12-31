@@ -2,6 +2,7 @@ import { MapContainer, TileLayer, Marker } from "react-leaflet";
 import { divIcon } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
+import { useText } from "@shared/locale/ui-text.ts";
 
 const isValidCoord = (lat: number | null, lng: number | null): lat is number =>
   lat !== null && lng !== null && lat !== 0 && lng !== 0;
@@ -22,6 +23,8 @@ export function DetailHeritageMap({
   longitude: number | null;
   name?: string;
 }) {
+  const text = useText();
+
   if (!isValidCoord(latitude, longitude)) {
     return null;
   }
@@ -34,7 +37,7 @@ export function DetailHeritageMap({
       <div className="flex items-center justify-between px-4 py-2.5 bg-white border-b border-zinc-100">
         <div className="flex items-center gap-1.5 text-sm font-semibold text-zinc-700">
           <LocationOnIcon fontSize="small" className="text-rose-500" />
-          <span>Location</span>
+          <span>{text.location}</span>
         </div>
         {name && <span className="text-xs text-zinc-400 truncate max-w-[160px]">{name}</span>}
       </div>
