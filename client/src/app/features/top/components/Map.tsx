@@ -4,6 +4,7 @@ import { useRegionCount } from "../../map/hooks/region-count";
 import { REGION_CENTRES } from "../../constants/region-centres";
 import "leaflet/dist/leaflet.css";
 import { useEffect } from "react";
+import { useText } from "@shared/locale/ui-text.ts";
 
 // Disable all map interactions to prevent accidental dragging while scrolling.
 function DisableInteractions() {
@@ -24,6 +25,7 @@ function DisableInteractions() {
 export function Map() {
   const { data, isLoading } = useRegionCount();
   const navigate = useNavigate();
+  const text = useText();
 
   return (
     <MapContainer
@@ -50,7 +52,7 @@ export function Map() {
           >
             {/* Popup displayed when hovering over the bubble. */}
             <Tooltip>
-              {item.region}: {item.count}
+              {text.regionLabels[item.region] ?? item.region}: {item.count}
             </Tooltip>
           </CircleMarker>
         ))}
