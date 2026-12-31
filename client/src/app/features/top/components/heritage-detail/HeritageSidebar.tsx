@@ -1,13 +1,11 @@
 import type { WorldHeritageDetailVm } from "../../../../../domain/types.ts";
 import { DetailHeritageMap } from "@features/top/components/heritage-detail/DetailHeritageMap.tsx";
 import { HeritageMetadataList } from "./HeritageMetadataList.tsx";
+import { hasCoordinates } from "./coordinates.ts";
 import { useText } from "@shared/locale/ui-text.ts";
 
 const formatCriteriaInline = (criteria: string[] | undefined) =>
   criteria?.length ? criteria.map((c) => `(${c})`).join("") : "—";
-
-const isZeroCoord = (lat: number | null | undefined, lng: number | null | undefined) =>
-  lat != null && lng != null && lat === 0 && lng === 0;
 
 const formatLatitude = (lat: number): string => {
   const direction = lat >= 0 ? "N" : "S";
@@ -21,8 +19,7 @@ const formatLongitude = (lng: number): string => {
 
 export function HeritageSidebar({ item }: { item: WorldHeritageDetailVm }) {
   const text = useText();
-  const hasCoord =
-    item.latitude != null && item.longitude != null && !isZeroCoord(item.latitude, item.longitude);
+  const hasCoord = hasCoordinates(item.latitude, item.longitude);
 
   const metadataItems = [
     { label: text.country, value: item.country ?? "—" },

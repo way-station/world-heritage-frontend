@@ -4,10 +4,7 @@ import "leaflet/dist/leaflet.css";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import { useText } from "@shared/locale/ui-text.ts";
 import { MAP_TILES } from "@features/constants/map-tiles.ts";
-
-// (0, 0) means the coordinates are not set; a single 0 is a real position.
-const isValidCoord = (lat: number | null, lng: number | null): lat is number =>
-  lat !== null && lng !== null && !(lat === 0 && lng === 0);
+import { hasCoordinates } from "./coordinates.ts";
 
 const redDiamondIcon = divIcon({
   className: "",
@@ -27,7 +24,7 @@ export function DetailHeritageMap({
 }) {
   const text = useText();
 
-  if (!isValidCoord(latitude, longitude)) {
+  if (!hasCoordinates(latitude, longitude)) {
     return null;
   }
 

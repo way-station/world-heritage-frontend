@@ -6,6 +6,7 @@ import { HeritageHero } from "./HeritageHero";
 import { HeritageOverViewSection } from "./HeritageOverviewSection";
 import { HeritageSidebar } from "./HeritageSidebar";
 import { HeritageGallery } from "./HeritageGallery";
+import { hasCoordinates } from "./coordinates.ts";
 import { Lightbox } from "./Lightbox.tsx";
 import { DetailHeritageMap } from "@features/top/components/heritage-detail/DetailHeritageMap.tsx";
 import { textType } from "@shared/styles/typography";
@@ -109,8 +110,10 @@ export function HeritageDetailLayout({ item }: { item: WorldHeritageDetailVm }) 
   const text = useText();
   const tabs: readonly { label: string; href: `#${string}` }[] = [
     { label: text.description, href: "#content" },
-    { label: text.maps, href: "#geo-map" },
-    { label: text.gallery, href: "#gallery" },
+    ...(hasCoordinates(item.latitude, item.longitude)
+      ? [{ label: text.maps, href: "#geo-map" as const }]
+      : []),
+    ...(item.images?.length ? [{ label: text.gallery, href: "#gallery" as const }] : []),
   ];
 
   const handleSubmit = (q: Partial<SearchValues>) => {
@@ -179,9 +182,11 @@ export function HeritageDetailLayout({ item }: { item: WorldHeritageDetailVm }) 
       {/* Key exam info: always visible */}
       <KeyExamInfo item={item} />
 
-      {/* Map: mobile only (PC shows in sidebar) */}
-      <div className="mx-auto w-full max-w-6xl px-4 mt-6 lg:hidden" id="geo-map">
-        <DetailHeritageMap latitude={item.latitude} longitude={item.longitude} />
+      {/* The anchor stays outside the mobile-only map: on PC it sits level with the sidebar map. */}
+      <div id="geo-map">
+        <div className="mx-auto w-full max-w-6xl px-4 mt-6 lg:hidden">
+          <DetailHeritageMap latitude={item.latitude} longitude={item.longitude} />
+        </div>
       </div>
 
       <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-8">

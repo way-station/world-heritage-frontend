@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { BreadcrumbProvider } from "@features/breadcrumbs/BreadCrumbProvider";
 import type { WorldHeritageDetailVm } from "../../../../../../domain/types";
@@ -100,5 +100,43 @@ describe("HeritageDetailLayout search", () => {
     submit();
 
     expect(screen.getByTestId("results-search")).toHaveTextContent("?criteria=ii%2Civ");
+  });
+});
+
+describe("HeritageDetailLayout tabs", () => {
+  const image = {
+    id: 1,
+    url: "https://example.com/1.jpg",
+  } as WorldHeritageDetailVm["images"][number];
+
+  const renderItem = (overrides: Partial<WorldHeritageDetailVm>) =>
+    render(
+      <BreadcrumbProvider>
+        <MemoryRouter initialEntries={["/heritages/1"]}>
+          <HeritageDetailLayout item={{ ...item, ...overrides }} />
+        </MemoryRouter>
+      </BreadcrumbProvider>,
+    );
+
+  const tabHrefs = () =>
+    within(screen.getByRole("navigation", { name: "Heritage sections" }))
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href"));
+
+  test("すべてのタブの移動先が1つずつあり、PC幅で非表示の要素の中に無い", () => {
+    const { container } = renderItem({ latitude: 35, longitude: 135, images: [image] });
+
+    expect(tabHrefs()).toEqual(["#content", "#geo-map", "#gallery"]);
+    tabHrefs().forEach((href) => {
+      const targets = container.querySelectorAll(href!);
+      expect(targets).toHaveLength(1);
+      expect(targets[0].closest(".lg\\:hidden")).toBeNull();
+    });
+  });
+
+  test("座標も画像も無い遺産では、地図とギャラリーのタブを出さない", () => {
+    renderItem({ latitude: null, longitude: null, images: [] });
+
+    expect(tabHrefs()).toEqual(["#content"]);
   });
 });
