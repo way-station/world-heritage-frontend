@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { HeritageGalleryContainer } from "../heritage-gallery-container";
 import { useWorldHeritageDetail } from "../../hooks/use-world-heritage-detail";
 import type { WorldHeritageVm } from "../../../../../domain/types";
+import { LocaleProvider } from "@shared/locale/LocaleProvider.tsx";
 
 jest.mock("../../hooks/use-world-heritage-detail", () => ({
   useWorldHeritageDetail: jest.fn(),
@@ -77,11 +78,13 @@ const buildVm = (overrides: Partial<WorldHeritageVm> = {}): WorldHeritageVm => (
 const renderWithRoute = (initialEntry: string) =>
   render(
     <MemoryRouter initialEntries={[initialEntry]}>
-      <Routes>
-        <Route path="/heritages" element={<div>Index Page</div>} />
-        <Route path="/heritages/:id" element={<div>Detail Page</div>} />
-        <Route path="/heritages/:id/gallery" element={<HeritageGalleryContainer />} />
-      </Routes>
+      <LocaleProvider>
+        <Routes>
+          <Route path="/heritages" element={<div>Index Page</div>} />
+          <Route path="/heritages/:id" element={<div>Detail Page</div>} />
+          <Route path="/heritages/:id/gallery" element={<HeritageGalleryContainer />} />
+        </Routes>
+      </LocaleProvider>
     </MemoryRouter>,
   );
 
