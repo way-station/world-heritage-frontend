@@ -4,9 +4,6 @@ import { HeritageMetadataList } from "./HeritageMetadataList.tsx";
 import { hasCoordinates } from "./coordinates.ts";
 import { useText } from "@shared/locale/ui-text.ts";
 
-const formatCriteriaInline = (criteria: string[] | undefined) =>
-  criteria?.length ? criteria.map((c) => `(${c})`).join("") : "—";
-
 const formatLatitude = (lat: number): string => {
   const direction = lat >= 0 ? "N" : "S";
   return `${Math.abs(lat).toFixed(4)}° ${direction}`;
@@ -22,13 +19,7 @@ export function HeritageSidebar({ item }: { item: WorldHeritageDetailVm }) {
   const hasCoord = hasCoordinates(item.latitude, item.longitude);
 
   const metadataItems = [
-    { label: text.country, value: item.country ?? "—" },
     ...(item.stateParty ? [{ label: text.stateParty, value: item.stateParty }] : []),
-    { label: text.category, value: text.categoryLabels[item.category] ?? "—" },
-    { label: text.endangered, value: item.isEndangered ? text.yes : text.no },
-    { label: text.region, value: text.regionLabels[item.region] ?? "—" },
-    { label: text.yearInscribed, value: item.yearInscribed ?? "—" },
-    { label: text.criteria, value: formatCriteriaInline(item.criteria) },
     { label: text.propertyArea, value: item.areaText ?? "—" },
     { label: text.bufferZone, value: item.bufferText ?? "—" },
     ...(hasCoord
