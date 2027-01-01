@@ -4,6 +4,7 @@ import type { WorldHeritageDetailVm, SearchValues } from "../../../../../domain/
 import { HeritageSubHeader } from "../HeritageSubHeader.tsx";
 import { HeritageHero } from "./HeritageHero";
 import { HeritageOverViewSection } from "./HeritageOverviewSection";
+import { HeritageLocationFacts } from "./HeritageLocationFacts.tsx";
 import { HeritageSidebar } from "./HeritageSidebar";
 import { HeritageGallery } from "./HeritageGallery";
 import { isCrossContinental } from "@features/constants/state-party-regions.ts";
@@ -76,7 +77,8 @@ export function HeritageDetailLayout({ item }: { item: WorldHeritageDetailVm }) 
   const navigate = useNavigate();
   const text = useText();
   const crossContinental = isCrossContinental(item.statePartyCodes);
-  const hasMap = crossContinental || hasCoordinates(item.latitude, item.longitude);
+  const located = hasCoordinates(item.latitude, item.longitude);
+  const hasMap = crossContinental || located;
   const tabs: readonly { label: string; href: `#${string}` }[] = [
     { label: text.description, href: "#content" },
     ...(item.images?.length ? [{ label: text.gallery, href: "#gallery" as const }] : []),
@@ -164,33 +166,34 @@ export function HeritageDetailLayout({ item }: { item: WorldHeritageDetailVm }) 
           </div>
         </div>
 
-        {hasMap && (
-          // The scroll margin keeps the heading clear of the sticky page header.
-          <section id="geo-map" className="scroll-mt-10 pt-16">
-            <h2 className="mb-6 text-[28px] font-bold leading-snug">{text.location}</h2>
-            {crossContinental ? (
-              <Suspense fallback={null}>
-                <CrossContinentalMap statePartyCodes={item.statePartyCodes} siteName={item.title} />
-              </Suspense>
-            ) : (
-              <div className="grid gap-6 lg:grid-cols-2 lg:gap-4">
-                <MapFigure caption={text.detailMap}>
-                  <DetailHeritageMap latitude={item.latitude} longitude={item.longitude} />
-                </MapFigure>
-                <MapFigure caption={text.wideAreaMap}>
-                  <Suspense fallback={null}>
-                    <WideAreaMap
-                      latitude={item.latitude!}
-                      longitude={item.longitude!}
-                      region={item.region}
-                      siteName={item.title}
-                    />
-                  </Suspense>
-                </MapFigure>
-              </div>
-            )}
-          </section>
-        )}
+        {/* The scroll margin keeps the heading clear of the sticky page header. */}
+        <section id="geo-map" className="scroll-mt-10 pt-16">
+          <h2 className="mb-6 text-[28px] font-bold leading-snug">{text.location}</h2>
+          {crossContinental && (
+            <Suspense fallback={null}>
+              <CrossContinentalMap statePartyCodes={item.statePartyCodes} siteName={item.title} />
+            </Suspense>
+          )}
+          {!crossContinental && located && (
+            <div className="grid gap-6 lg:grid-cols-2 lg:gap-4">
+              <MapFigure caption={text.detailMap}>
+                <DetailHeritageMap latitude={item.latitude} longitude={item.longitude} />
+              </MapFigure>
+              <MapFigure caption={text.wideAreaMap}>
+                <Suspense fallback={null}>
+                  <WideAreaMap
+                    latitude={item.latitude!}
+                    longitude={item.longitude!}
+                    region={item.region}
+                    siteName={item.title}
+                  />
+                </Suspense>
+              </MapFigure>
+            </div>
+          )}
+          {/* One point says little about a site spread over several continents. */}
+          <HeritageLocationFacts item={item} showCoordinates={located && !crossContinental} />
+        </section>
       </main>
 
       <Lightbox

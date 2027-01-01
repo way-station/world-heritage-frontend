@@ -141,7 +141,7 @@ describe("HeritageDetailLayout tabs", () => {
 
     expect(screen.getAllByTestId("detail-map")).toHaveLength(1);
     expect(await screen.findAllByRole("img", { name: "Wider area: Kyoto" })).toHaveLength(1);
-    expect(screen.getByRole("heading", { name: "Location" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Location and size" })).toBeInTheDocument();
   });
 
   test("複数の大陸にまたがる遺産では、国を示した世界地図を1つだけ表示する", async () => {
@@ -161,6 +161,32 @@ describe("HeritageDetailLayout tabs", () => {
     expect(screen.queryByTestId("detail-map")).not.toBeInTheDocument();
     expect(screen.queryByRole("img", { name: "Wider area: Kyoto" })).not.toBeInTheDocument();
     expect(tabHrefs()).toContain("#geo-map");
+  });
+
+  const factOf = (label: string) => screen.getByText(label).nextElementSibling;
+
+  test("緯度経度・面積・緩衝地帯を、地図の下にだけ表示する", async () => {
+    const { container } = renderItem({
+      latitude: 34.2944167,
+      longitude: -132.3246389,
+      areaText: "431.2 ha",
+      bufferText: "2,634.3 ha",
+    });
+    await screen.findByRole("img", { name: "Wider area: Kyoto" });
+
+    expect(factOf("Latitude")).toHaveTextContent("34.2944° N");
+    expect(factOf("Longitude")).toHaveTextContent("132.3246° W");
+    expect(factOf("Property Area")).toHaveTextContent("431.2 ha");
+    expect(factOf("Buffer Zone")).toHaveTextContent("2,634.3 ha");
+    expect(container.querySelector("#geo-map")).toContainElement(screen.getByText("Latitude"));
+  });
+
+  test("座標が無い遺産でも、面積と緩衝地帯は表示する", () => {
+    renderItem({ latitude: null, longitude: null, areaText: "10 ha", bufferText: "20 ha" });
+
+    expect(screen.queryByText("Latitude")).not.toBeInTheDocument();
+    expect(factOf("Property Area")).toHaveTextContent("10 ha");
+    expect(factOf("Buffer Zone")).toHaveTextContent("20 ha");
   });
 
   test("座標も画像も無い遺産では、地図とギャラリーのタブを出さない", () => {
