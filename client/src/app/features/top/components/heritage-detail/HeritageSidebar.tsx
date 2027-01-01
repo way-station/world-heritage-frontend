@@ -1,5 +1,4 @@
 import type { WorldHeritageDetailVm } from "../../../../../domain/types.ts";
-import { DetailHeritageMap } from "@features/top/components/heritage-detail/DetailHeritageMap.tsx";
 import { HeritageMetadataList } from "./HeritageMetadataList.tsx";
 import { hasCoordinates } from "./coordinates.ts";
 import { useText } from "@shared/locale/ui-text.ts";
@@ -32,10 +31,6 @@ export function HeritageSidebar({ item }: { item: WorldHeritageDetailVm }) {
 
   return (
     <aside aria-label="Facts" className="flex flex-col gap-4">
-      <div className="hidden lg:block rounded-3xl overflow-hidden">
-        <DetailHeritageMap latitude={item.latitude} longitude={item.longitude} />
-      </div>
-
       {/* Heritage Data */}
       <div className="rounded-3xl border border-zinc-200 bg-white/80 shadow-sm backdrop-blur overflow-hidden">
         <div className="px-5 py-4 text-base font-extrabold tracking-tight text-zinc-900">

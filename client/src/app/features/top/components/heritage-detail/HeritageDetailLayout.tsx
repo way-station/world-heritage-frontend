@@ -61,12 +61,11 @@ export function HeritageDetailLayout({ item }: { item: WorldHeritageDetailVm }) 
   const setLabel = useSetBreadcrumbLabel();
   const navigate = useNavigate();
   const text = useText();
+  const hasMap = hasCoordinates(item.latitude, item.longitude);
   const tabs: readonly { label: string; href: `#${string}` }[] = [
     { label: text.description, href: "#content" },
-    ...(hasCoordinates(item.latitude, item.longitude)
-      ? [{ label: text.maps, href: "#geo-map" as const }]
-      : []),
     ...(item.images?.length ? [{ label: text.gallery, href: "#gallery" as const }] : []),
+    ...(hasMap ? [{ label: text.maps, href: "#geo-map" as const }] : []),
   ];
 
   const handleSubmit = (q: Partial<SearchValues>) => {
@@ -132,13 +131,6 @@ export function HeritageDetailLayout({ item }: { item: WorldHeritageDetailVm }) 
       {/* Site name, key facts and main photo */}
       <HeritageHero item={item} />
 
-      {/* The anchor stays outside the mobile-only map: on PC it sits level with the sidebar map. */}
-      <div id="geo-map">
-        <div className="mt-6 px-[5%] lg:hidden">
-          <DetailHeritageMap latitude={item.latitude} longitude={item.longitude} />
-        </div>
-      </div>
-
       <main className="px-[5%] pb-16 pt-8">
         <div className="grid gap-6 lg:gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
           {/* Left: Overview → Gallery */}
@@ -156,6 +148,14 @@ export function HeritageDetailLayout({ item }: { item: WorldHeritageDetailVm }) 
             <HeritageSidebar item={item} />
           </div>
         </div>
+
+        {hasMap && (
+          // The scroll margin keeps the heading clear of the sticky page header.
+          <section id="geo-map" className="scroll-mt-10 pt-16">
+            <h2 className="mb-6 text-[28px] font-bold leading-snug">{text.location}</h2>
+            <DetailHeritageMap latitude={item.latitude} longitude={item.longitude} />
+          </section>
+        )}
       </main>
 
       <Lightbox
