@@ -18,6 +18,8 @@
   "location": "所在地",
   "detailMap": "詳細地図",
   "wideAreaMap": "広域地図",
+  "worldMap": "世界地図",
+  "registeredCountries": "登録されている国",
   "gallery": "ギャラリー",
   "overview": "概要",
   "viewOnUnesco": "UNESCO で見る",

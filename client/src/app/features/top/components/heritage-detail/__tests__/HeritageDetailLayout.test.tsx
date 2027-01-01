@@ -144,6 +144,25 @@ describe("HeritageDetailLayout tabs", () => {
     expect(screen.getByRole("heading", { name: "Location" })).toBeInTheDocument();
   });
 
+  test("複数の大陸にまたがる遺産では、国を示した世界地図を1つだけ表示する", async () => {
+    renderItem({
+      latitude: 46.47,
+      longitude: 6.83,
+      statePartyCodes: ["ARG", "BEL", "CHE", "DEU", "FRA", "IND", "JPN"],
+    });
+
+    const map = await screen.findByRole("img", { name: "World map: Kyoto" });
+    expect(map.querySelectorAll(".fill-zinc-900")).toHaveLength(7);
+    ["Argentina", "Belgium", "Switzerland", "Germany", "France", "India", "Japan"].forEach((name) =>
+      expect(screen.getAllByRole("listitem").filter((li) => li.textContent === name)).toHaveLength(
+        1,
+      ),
+    );
+    expect(screen.queryByTestId("detail-map")).not.toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "Wider area: Kyoto" })).not.toBeInTheDocument();
+    expect(tabHrefs()).toContain("#geo-map");
+  });
+
   test("座標も画像も無い遺産では、地図とギャラリーのタブを出さない", () => {
     renderItem({ latitude: null, longitude: null, images: [] });
 

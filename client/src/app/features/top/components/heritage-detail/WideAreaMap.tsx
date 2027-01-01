@@ -5,7 +5,9 @@ import { getWideArea } from "./wide-area.ts";
 // Country outlines by ISO 3166-1 alpha-3 code, from Natural Earth 1:110m (public domain).
 import worldLand from "./world-land.json";
 
-const LAND_PATH = Object.values(worldLand).join("");
+const LAND_PATH = Object.values(worldLand)
+  .map(({ path }) => path)
+  .join("");
 
 export default function WideAreaMap({
   latitude,
