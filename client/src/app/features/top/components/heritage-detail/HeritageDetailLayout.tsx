@@ -9,7 +9,6 @@ import { HeritageGallery } from "./HeritageGallery";
 import { hasCoordinates } from "./coordinates.ts";
 import { Lightbox } from "./Lightbox.tsx";
 import { DetailHeritageMap } from "@features/top/components/heritage-detail/DetailHeritageMap.tsx";
-import { textType } from "@shared/styles/typography";
 import { useSetBreadcrumbLabel } from "@features/breadcrumbs/BreadCrumbHooks.ts";
 import { BreadcrumbList } from "@shared/components/BreadcrumbList.tsx";
 import { useText } from "@shared/locale/ui-text.ts";
@@ -41,22 +40,20 @@ function HeritageDetailTabs({
   }[];
 }) {
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 mt-6 md:mt-8">
-      <nav
-        aria-label="Heritage sections"
-        className={`flex gap-6 overflow-x-auto border-b border-sky-200 ${textType.body} font-semibold`}
-      >
-        {items.map((text) => (
-          <a
-            key={text.href}
-            href={text.href}
-            className="whitespace-nowrap py-3 text-sky-700 border-b-2 border-transparent hover:text-sky-900 hover:border-sky-500"
-          >
-            {text.label}
-          </a>
-        ))}
-      </nav>
-    </div>
+    <nav
+      aria-label="Heritage sections"
+      className="flex gap-6 overflow-x-auto border-b border-zinc-900 text-sm font-semibold md:text-base"
+    >
+      {items.map((text) => (
+        <a
+          key={text.href}
+          href={text.href}
+          className="whitespace-nowrap border-b-2 border-transparent py-3 text-zinc-900 hover:border-zinc-900"
+        >
+          {text.label}
+        </a>
+      ))}
+    </nav>
   );
 }
 
@@ -64,7 +61,7 @@ function HeritageDetailTabs({
 function KeyExamInfo({ item }: { item: WorldHeritageDetailVm }) {
   const text = useText();
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 mt-4">
+    <div className="mt-4 px-[5%]">
       <div className="flex flex-wrap gap-x-6 gap-y-2">
         <div>
           <div className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wide">
@@ -132,7 +129,7 @@ export function HeritageDetailLayout({ item }: { item: WorldHeritageDetailVm }) 
   }, [item.id, item.title, setLabel]);
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900">
+    <div className="min-h-screen bg-white text-zinc-900">
       {isSearchOpen ? (
         <HeritageSubHeader
           value={search}
@@ -141,12 +138,12 @@ export function HeritageDetailLayout({ item }: { item: WorldHeritageDetailVm }) 
           onClose={() => setIsSearchOpen(false)}
         />
       ) : (
-        <div className="border-b border-zinc-200/70 bg-white/95 backdrop-blur">
-          <div className="mx-auto w-full max-w-6xl px-4 py-2">
+        <div className="border-b border-zinc-900">
+          <div className="px-[5%] py-2">
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 transition-colors"
+              className="inline-flex items-center gap-2 py-1.5 text-sm font-semibold text-zinc-900 hover:underline"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -168,11 +165,11 @@ export function HeritageDetailLayout({ item }: { item: WorldHeritageDetailVm }) 
         </div>
       )}
 
-      <div className="mx-auto w-full max-w-6xl px-4 mt-6 md:mt-8">
+      <div className="mt-6 px-[5%] md:mt-8">
         <HeritageDetailTabs items={tabs} />
       </div>
 
-      <div className="mx-auto w-full max-w-6xl px-4 mt-4">
+      <div className="mt-4 px-[5%]">
         <BreadcrumbList />
       </div>
 
@@ -184,12 +181,12 @@ export function HeritageDetailLayout({ item }: { item: WorldHeritageDetailVm }) 
 
       {/* The anchor stays outside the mobile-only map: on PC it sits level with the sidebar map. */}
       <div id="geo-map">
-        <div className="mx-auto w-full max-w-6xl px-4 mt-6 lg:hidden">
+        <div className="mt-6 px-[5%] lg:hidden">
           <DetailHeritageMap latitude={item.latitude} longitude={item.longitude} />
         </div>
       </div>
 
-      <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-8">
+      <main className="px-[5%] pb-16 pt-8">
         <div className="grid gap-6 lg:gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
           {/* Left: Overview → Gallery */}
           <div className="space-y-8" id="content">
