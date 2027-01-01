@@ -39,12 +39,20 @@ A SPA to search UNESCO World Heritage sites.
 
 ## セットアップ手順 / Getting Started
 ```bash
-cd client
-docker compose up -d --build
-docker compose exec frontend sh
-npm ci
-npm run dev -- --host 0.0.0.0 --port 3876
+# リポジトリ直下で実行 / Run from the repository root
+docker compose -f infra/local/docker-compose.yml up -d
+docker compose -f infra/local/docker-compose.yml exec frontend npm ci   # 初回のみ / first time only
+docker compose -f infra/local/docker-compose.yml exec frontend npm run dev -- --host 0.0.0.0 --port 3876
 ```
+
+> `client/.env.local` に `VITE_API_BASE_URL` の設定が必要です  
+> `VITE_API_BASE_URL` must be set in `client/.env.local`
 
 > アプリは http://localhost:3876 で起動します  
 > App runs at http://localhost:3876
+
+### ビルド済みイメージ / Production build image
+```bash
+docker build -f infra/local/Dockerfile --build-arg VITE_API_BASE_URL=http://localhost:8700 -t world-heritage-frontend .
+docker run --rm -p 3876:8000 world-heritage-frontend
+```

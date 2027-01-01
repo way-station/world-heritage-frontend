@@ -1,0 +1,7 @@
+# Only client/ is needed. Host node_modules must not overwrite the ones installed in the image.
+*
+!client
+client/node_modules
+client/dist
+client/.env*
+client/.eslintcache
