@@ -16,7 +16,8 @@ const item = {
   id: 776,
   title: "厳島神社",
   displaySubName: "Itsukushima Shinto Shrine",
-  subtitle: "",
+  criteria: ["i"],
+  region: "Asia",
   unescoSiteUrl: null,
   images: [],
 } as unknown as WorldHeritageDetailVm;

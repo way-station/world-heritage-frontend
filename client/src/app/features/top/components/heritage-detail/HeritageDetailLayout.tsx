@@ -28,9 +28,6 @@ const DEFAULT_SEARCH: SearchValues = {
   criteria: [],
 };
 
-const formatCriteriaInline = (criteria: string[] | undefined) =>
-  criteria?.length ? criteria.map((c) => `(${c})`).join("") : "—";
-
 function HeritageDetailTabs({
   items,
 }: {
@@ -54,47 +51,6 @@ function HeritageDetailTabs({
         </a>
       ))}
     </nav>
-  );
-}
-
-// Key exam info: visible without scrolling on all screen sizes.
-function KeyExamInfo({ item }: { item: WorldHeritageDetailVm }) {
-  const text = useText();
-  return (
-    <div className="mt-4 px-[5%]">
-      <div className="flex flex-wrap gap-x-6 gap-y-2">
-        <div>
-          <div className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wide">
-            {text.region}
-          </div>
-          <div className="text-sm font-semibold text-zinc-900">
-            {text.regionLabels[item.region] ?? "—"}
-          </div>
-        </div>
-        <div>
-          <div className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wide">
-            {text.category}
-          </div>
-          <div className="text-sm font-semibold text-zinc-900">
-            {text.categoryLabels[item.category] ?? "—"}
-          </div>
-        </div>
-        <div>
-          <div className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wide">
-            {text.yearInscribed}
-          </div>
-          <div className="text-sm font-semibold text-zinc-900">{item.yearInscribed ?? "—"}</div>
-        </div>
-        <div>
-          <div className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wide">
-            {text.criteria}
-          </div>
-          <div className="text-sm font-semibold text-zinc-900">
-            {formatCriteriaInline(item.criteria)}
-          </div>
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -165,7 +121,7 @@ export function HeritageDetailLayout({ item }: { item: WorldHeritageDetailVm }) 
         </div>
       )}
 
-      <div className="mt-6 px-[5%] md:mt-8">
+      <div className="mt-2 px-[5%]">
         <HeritageDetailTabs items={tabs} />
       </div>
 
@@ -173,11 +129,8 @@ export function HeritageDetailLayout({ item }: { item: WorldHeritageDetailVm }) 
         <BreadcrumbList />
       </div>
 
-      {/* Hero image */}
+      {/* Site name, key facts and main photo */}
       <HeritageHero item={item} />
-
-      {/* Key exam info: always visible */}
-      <KeyExamInfo item={item} />
 
       {/* The anchor stays outside the mobile-only map: on PC it sits level with the sidebar map. */}
       <div id="geo-map">
