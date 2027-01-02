@@ -17,8 +17,9 @@ const normalizeCriteria = (values: readonly (string | CriteriaCode)[]): Criteria
     .filter(isCode)
     .sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
 
+// The API returns 0 when the size is not registered.
 const fmtHa = (value: number | null): string =>
-  value == null ? "—" : `${Number(value).toLocaleString("en-CA")} ha`;
+  !value ? "—" : `${Number(value).toLocaleString("en-CA")} ha`;
 
 const titleOf = (data: ApiWorldHeritageDto, locale: Locale): string =>
   locale === "ja"
