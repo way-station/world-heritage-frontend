@@ -1,33 +1,13 @@
 import type { WorldHeritageDetailVm } from "../../../../../domain/types.ts";
 import { HeritageMetadataList } from "./HeritageMetadataList.tsx";
-import { hasCoordinates } from "./coordinates.ts";
 import { useText } from "@shared/locale/ui-text.ts";
-
-const formatLatitude = (lat: number): string => {
-  const direction = lat >= 0 ? "N" : "S";
-  return `${Math.abs(lat).toFixed(4)}° ${direction}`;
-};
-
-const formatLongitude = (lng: number): string => {
-  const direction = lng >= 0 ? "E" : "W";
-  return `${Math.abs(lng).toFixed(4)}° ${direction}`;
-};
 
 export function HeritageSidebar({ item }: { item: WorldHeritageDetailVm }) {
   const text = useText();
-  const hasCoord = hasCoordinates(item.latitude, item.longitude);
 
-  const metadataItems = [
-    ...(item.stateParty ? [{ label: text.stateParty, value: item.stateParty }] : []),
-    { label: text.propertyArea, value: item.areaText ?? "—" },
-    { label: text.bufferZone, value: item.bufferText ?? "—" },
-    ...(hasCoord
-      ? [
-          { label: text.latitude, value: formatLatitude(item.latitude!) },
-          { label: text.longitude, value: formatLongitude(item.longitude!) },
-        ]
-      : []),
-  ];
+  const metadataItems = item.stateParty ? [{ label: text.stateParty, value: item.stateParty }] : [];
+
+  if (metadataItems.length === 0 && !item.unescoSiteUrl) return null;
 
   return (
     <aside aria-label="Facts" className="flex flex-col gap-4">
