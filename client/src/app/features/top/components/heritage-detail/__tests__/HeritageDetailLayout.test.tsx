@@ -12,7 +12,7 @@ jest.mock("@shared/locale/LocaleHooks", () => ({
 }));
 
 jest.mock("@features/top/components/heritage-detail/DetailHeritageMap.tsx", () => ({
-  DetailHeritageMap: () => null,
+  DetailHeritageMap: () => <div data-testid="detail-map" />,
 }));
 
 jest.mock("@features/favorites/containers/favorite-button-container.tsx", () => ({
@@ -123,10 +123,12 @@ describe("HeritageDetailLayout tabs", () => {
       .getAllByRole("link")
       .map((link) => link.getAttribute("href"));
 
-  test("すべてのタブの移動先が1つずつあり、PC幅で非表示の要素の中に無い", () => {
+  test("すべてのタブの移動先が1つずつあり、PC幅で非表示の要素の中に無い", async () => {
     const { container } = renderItem({ latitude: 35, longitude: 135, images: [image] });
 
-    expect(tabHrefs()).toEqual(["#content", "#geo-map", "#gallery"]);
+    await screen.findByRole("img", { name: "Wider area: Kyoto" });
+
+    expect(tabHrefs()).toEqual(["#content", "#gallery", "#geo-map"]);
     tabHrefs().forEach((href) => {
       const targets = container.querySelectorAll(href!);
       expect(targets).toHaveLength(1);
@@ -134,8 +136,63 @@ describe("HeritageDetailLayout tabs", () => {
     });
   });
 
+  test("詳細地図と広域地図を1つずつ表示する", async () => {
+    renderItem({ latitude: 35, longitude: 135 });
+
+    expect(screen.getAllByTestId("detail-map")).toHaveLength(1);
+    expect(await screen.findAllByRole("img", { name: "Wider area: Kyoto" })).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: "Location and size" })).toBeInTheDocument();
+  });
+
+  test("複数の大陸にまたがる遺産では、国を示した世界地図を1つだけ表示する", async () => {
+    renderItem({
+      latitude: 46.47,
+      longitude: 6.83,
+      statePartyCodes: ["ARG", "BEL", "CHE", "DEU", "FRA", "IND", "JPN"],
+    });
+
+    const map = await screen.findByRole("img", { name: "World map: Kyoto" });
+    expect(map.querySelectorAll(".fill-zinc-900")).toHaveLength(7);
+    ["Argentina", "Belgium", "Switzerland", "Germany", "France", "India", "Japan"].forEach((name) =>
+      expect(screen.getAllByRole("listitem").filter((li) => li.textContent === name)).toHaveLength(
+        1,
+      ),
+    );
+    expect(screen.queryByTestId("detail-map")).not.toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "Wider area: Kyoto" })).not.toBeInTheDocument();
+    expect(tabHrefs()).toContain("#geo-map");
+  });
+
+  const factOf = (label: string) => screen.getByText(label).nextElementSibling;
+
+  test("緯度経度・面積・緩衝地帯を、地図の下にだけ表示する", async () => {
+    const { container } = renderItem({
+      latitude: 34.2944167,
+      longitude: -132.3246389,
+      areaText: "431.2 ha",
+      bufferText: "2,634.3 ha",
+    });
+    await screen.findByRole("img", { name: "Wider area: Kyoto" });
+
+    expect(factOf("Latitude")).toHaveTextContent("34.2944° N");
+    expect(factOf("Longitude")).toHaveTextContent("132.3246° W");
+    expect(factOf("Property Area")).toHaveTextContent("431.2 ha");
+    expect(factOf("Buffer Zone")).toHaveTextContent("2,634.3 ha");
+    expect(container.querySelector("#geo-map")).toContainElement(screen.getByText("Latitude"));
+  });
+
+  test("座標が無い遺産でも、面積と緩衝地帯は表示する", () => {
+    renderItem({ latitude: null, longitude: null, areaText: "10 ha", bufferText: "20 ha" });
+
+    expect(screen.queryByText("Latitude")).not.toBeInTheDocument();
+    expect(factOf("Property Area")).toHaveTextContent("10 ha");
+    expect(factOf("Buffer Zone")).toHaveTextContent("20 ha");
+  });
+
   test("座標も画像も無い遺産では、地図とギャラリーのタブを出さない", () => {
     renderItem({ latitude: null, longitude: null, images: [] });
+
+    expect(screen.queryByTestId("detail-map")).not.toBeInTheDocument();
 
     expect(tabHrefs()).toEqual(["#content"]);
   });

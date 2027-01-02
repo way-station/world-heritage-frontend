@@ -1,41 +1,16 @@
 import type { WorldHeritageDetailVm } from "../../../../../domain/types.ts";
-import { DetailHeritageMap } from "@features/top/components/heritage-detail/DetailHeritageMap.tsx";
 import { HeritageMetadataList } from "./HeritageMetadataList.tsx";
-import { hasCoordinates } from "./coordinates.ts";
 import { useText } from "@shared/locale/ui-text.ts";
-
-const formatLatitude = (lat: number): string => {
-  const direction = lat >= 0 ? "N" : "S";
-  return `${Math.abs(lat).toFixed(4)}° ${direction}`;
-};
-
-const formatLongitude = (lng: number): string => {
-  const direction = lng >= 0 ? "E" : "W";
-  return `${Math.abs(lng).toFixed(4)}° ${direction}`;
-};
 
 export function HeritageSidebar({ item }: { item: WorldHeritageDetailVm }) {
   const text = useText();
-  const hasCoord = hasCoordinates(item.latitude, item.longitude);
 
-  const metadataItems = [
-    ...(item.stateParty ? [{ label: text.stateParty, value: item.stateParty }] : []),
-    { label: text.propertyArea, value: item.areaText ?? "—" },
-    { label: text.bufferZone, value: item.bufferText ?? "—" },
-    ...(hasCoord
-      ? [
-          { label: text.latitude, value: formatLatitude(item.latitude!) },
-          { label: text.longitude, value: formatLongitude(item.longitude!) },
-        ]
-      : []),
-  ];
+  const metadataItems = item.stateParty ? [{ label: text.stateParty, value: item.stateParty }] : [];
+
+  if (metadataItems.length === 0 && !item.unescoSiteUrl) return null;
 
   return (
     <aside aria-label="Facts" className="flex flex-col gap-4">
-      <div className="hidden lg:block rounded-3xl overflow-hidden">
-        <DetailHeritageMap latitude={item.latitude} longitude={item.longitude} />
-      </div>
-
       {/* Heritage Data */}
       <div className="rounded-3xl border border-zinc-200 bg-white/80 shadow-sm backdrop-blur overflow-hidden">
         <div className="px-5 py-4 text-base font-extrabold tracking-tight text-zinc-900">

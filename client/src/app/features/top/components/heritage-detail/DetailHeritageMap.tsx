@@ -1,56 +1,45 @@
 import { MapContainer, TileLayer, Marker } from "react-leaflet";
 import { divIcon } from "leaflet";
 import "leaflet/dist/leaflet.css";
-import LocationOnIcon from "@mui/icons-material/LocationOn";
-import { useText } from "@shared/locale/ui-text.ts";
 import { MAP_TILES } from "@features/constants/map-tiles.ts";
 import { hasCoordinates } from "./coordinates.ts";
 
-const redDiamondIcon = divIcon({
+const DETAIL_ZOOM = 10;
+
+const siteIcon = divIcon({
   className: "",
-  html: `<div class="w-5 h-5 bg-rose-600 rotate-45 border-2 border-white shadow-md"></div>`,
-  iconSize: [20, 20],
-  iconAnchor: [10, 10],
+  html: `<div class="h-[18px] w-[18px] rounded-full border-[3px] border-white bg-zinc-900 shadow-md"></div>`,
+  iconSize: [18, 18],
+  iconAnchor: [9, 9],
 });
 
 export function DetailHeritageMap({
   latitude,
   longitude,
-  name,
 }: {
   latitude: number | null;
   longitude: number | null;
-  name?: string;
 }) {
-  const text = useText();
-
   if (!hasCoordinates(latitude, longitude)) {
     return null;
   }
 
   const centre: [number, number] = [latitude as number, longitude as number];
 
+  // `isolate` keeps Leaflet's own z-indexes from covering the sticky page header.
   return (
-    <div className="rounded-2xl border border-zinc-200 overflow-hidden shadow-sm">
-      {/* Header */}
-      <div className="flex items-center justify-between px-4 py-2.5 bg-white border-b border-zinc-100">
-        <div className="flex items-center gap-1.5 text-sm font-semibold text-zinc-700">
-          <LocationOnIcon fontSize="small" className="text-rose-500" />
-          <span>{text.location}</span>
-        </div>
-        {name && <span className="text-xs text-zinc-400 truncate max-w-[160px]">{name}</span>}
-      </div>
-
-      {/* Map */}
+    <div className="isolate h-full">
       <MapContainer
+        // Leaflet reads the centre only once, so a new site needs a new map.
+        key={centre.join(",")}
         center={centre}
-        zoom={5}
-        style={{ height: "200px", width: "100%" }}
-        scrollWheelZoom={true}
+        zoom={DETAIL_ZOOM}
+        style={{ height: "100%", width: "100%" }}
+        scrollWheelZoom={false}
         zoomControl={true}
       >
         <TileLayer url={MAP_TILES.url} attribution={MAP_TILES.attribution} />
-        <Marker position={centre} icon={redDiamondIcon} />
+        <Marker position={centre} icon={siteIcon} />
       </MapContainer>
     </div>
   );

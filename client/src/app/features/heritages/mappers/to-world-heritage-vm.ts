@@ -109,7 +109,7 @@ export function toWorldHeritageVm(data: ApiWorldHeritageDto, locale: Locale): Wo
     shortDescription: data.short_description,
     shortDescriptionJp: data.short_description_jp,
     unescoSiteUrl: data.unesco_site_url,
-    statePartyCodes: statePartyLabelsLocalized,
+    statePartyCodes: [...statePartyCodesRaw],
     statePartiesMeta: normalizeStatePartiesMeta(data.state_parties_meta),
     primaryStatePartyCode: null,
 
