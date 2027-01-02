@@ -57,7 +57,7 @@ describe("toWorldHeritageVm", () => {
       displayDescription: "ダミー",
       areaText: "442 ha",
       bufferText: "320 ha",
-      statePartyCodes: ["日本"],
+      statePartyCodes: ["JPN"],
       statePartiesMeta: { JPN: { isPrimary: true, inscriptionYear: 1993 } },
       thumbnailUrl: base.thumbnail_url,
       images: [],

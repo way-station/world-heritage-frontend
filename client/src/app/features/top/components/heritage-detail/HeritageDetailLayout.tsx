@@ -6,6 +6,7 @@ import { HeritageHero } from "./HeritageHero";
 import { HeritageOverViewSection } from "./HeritageOverviewSection";
 import { HeritageSidebar } from "./HeritageSidebar";
 import { HeritageGallery } from "./HeritageGallery";
+import { isCrossContinental } from "@features/constants/state-party-regions.ts";
 import { hasCoordinates } from "./coordinates.ts";
 import { Lightbox } from "./Lightbox.tsx";
 import { DetailHeritageMap } from "@features/top/components/heritage-detail/DetailHeritageMap.tsx";
@@ -20,6 +21,7 @@ import {
 
 // Loaded separately because of the size of the world outline data.
 const WideAreaMap = lazy(() => import("./WideAreaMap.tsx"));
+const CrossContinentalMap = lazy(() => import("./CrossContinentalMap.tsx"));
 
 const DEFAULT_SEARCH: SearchValues = {
   region: "",
@@ -73,7 +75,8 @@ export function HeritageDetailLayout({ item }: { item: WorldHeritageDetailVm }) 
   const setLabel = useSetBreadcrumbLabel();
   const navigate = useNavigate();
   const text = useText();
-  const hasMap = hasCoordinates(item.latitude, item.longitude);
+  const crossContinental = isCrossContinental(item.statePartyCodes);
+  const hasMap = crossContinental || hasCoordinates(item.latitude, item.longitude);
   const tabs: readonly { label: string; href: `#${string}` }[] = [
     { label: text.description, href: "#content" },
     ...(item.images?.length ? [{ label: text.gallery, href: "#gallery" as const }] : []),
@@ -165,21 +168,27 @@ export function HeritageDetailLayout({ item }: { item: WorldHeritageDetailVm }) 
           // The scroll margin keeps the heading clear of the sticky page header.
           <section id="geo-map" className="scroll-mt-10 pt-16">
             <h2 className="mb-6 text-[28px] font-bold leading-snug">{text.location}</h2>
-            <div className="grid gap-6 lg:grid-cols-2 lg:gap-4">
-              <MapFigure caption={text.detailMap}>
-                <DetailHeritageMap latitude={item.latitude} longitude={item.longitude} />
-              </MapFigure>
-              <MapFigure caption={text.wideAreaMap}>
-                <Suspense fallback={null}>
-                  <WideAreaMap
-                    latitude={item.latitude!}
-                    longitude={item.longitude!}
-                    region={item.region}
-                    siteName={item.title}
-                  />
-                </Suspense>
-              </MapFigure>
-            </div>
+            {crossContinental ? (
+              <Suspense fallback={null}>
+                <CrossContinentalMap statePartyCodes={item.statePartyCodes} siteName={item.title} />
+              </Suspense>
+            ) : (
+              <div className="grid gap-6 lg:grid-cols-2 lg:gap-4">
+                <MapFigure caption={text.detailMap}>
+                  <DetailHeritageMap latitude={item.latitude} longitude={item.longitude} />
+                </MapFigure>
+                <MapFigure caption={text.wideAreaMap}>
+                  <Suspense fallback={null}>
+                    <WideAreaMap
+                      latitude={item.latitude!}
+                      longitude={item.longitude!}
+                      region={item.region}
+                      siteName={item.title}
+                    />
+                  </Suspense>
+                </MapFigure>
+              </div>
+            )}
           </section>
         )}
       </main>
