@@ -117,6 +117,16 @@ describe("toWorldHeritageVm", () => {
     expect(vm.criteria).toStrictEqual(["ix", "x"]);
   });
 
+  it.each([0, null])("shows a dash instead of 0 ha when the size is %s", (size) => {
+    const vm = toWorldHeritageVm(
+      { ...base, area_hectares: size, buffer_zone_hectares: size },
+      "ja",
+    );
+
+    expect(vm.areaText).toBe("—");
+    expect(vm.bufferText).toBe("—");
+  });
+
   it("unesco_site_url can be null (mapper should not crash)", () => {
     const vm = toWorldHeritageVm({ ...base, unesco_site_url: null }, "ja");
     expect(vm.unescoSiteUrl).toBeNull();
