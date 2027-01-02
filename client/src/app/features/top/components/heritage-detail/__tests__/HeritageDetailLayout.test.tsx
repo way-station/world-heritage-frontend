@@ -123,8 +123,10 @@ describe("HeritageDetailLayout tabs", () => {
       .getAllByRole("link")
       .map((link) => link.getAttribute("href"));
 
-  test("すべてのタブの移動先が1つずつあり、PC幅で非表示の要素の中に無い", () => {
+  test("すべてのタブの移動先が1つずつあり、PC幅で非表示の要素の中に無い", async () => {
     const { container } = renderItem({ latitude: 35, longitude: 135, images: [image] });
+
+    await screen.findByRole("img", { name: "Wider area: Kyoto" });
 
     expect(tabHrefs()).toEqual(["#content", "#gallery", "#geo-map"]);
     tabHrefs().forEach((href) => {
@@ -134,10 +136,11 @@ describe("HeritageDetailLayout tabs", () => {
     });
   });
 
-  test("詳細地図は1か所にだけ表示する", () => {
+  test("詳細地図と広域地図を1つずつ表示する", async () => {
     renderItem({ latitude: 35, longitude: 135 });
 
     expect(screen.getAllByTestId("detail-map")).toHaveLength(1);
+    expect(await screen.findAllByRole("img", { name: "Wider area: Kyoto" })).toHaveLength(1);
     expect(screen.getByRole("heading", { name: "Location" })).toBeInTheDocument();
   });
 

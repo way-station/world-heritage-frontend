@@ -28,7 +28,7 @@ export function DetailHeritageMap({
 
   // `isolate` keeps Leaflet's own z-indexes from covering the sticky page header.
   return (
-    <div className="isolate h-[300px] md:h-[420px]">
+    <div className="isolate h-full">
       <MapContainer
         // Leaflet reads the centre only once, so a new site needs a new map.
         key={centre.join(",")}
