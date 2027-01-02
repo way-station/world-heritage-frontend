@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The gray edge keeps the icon visible on a dark tab. -->
+  <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="5" fill="#111" stroke="#8a8a8a" stroke-width="1.5" />
+  <!-- Serif "x", the criteria numeral. Drawn as paths so it does not depend on installed fonts. -->
+  <g fill="#fff">
+    <path d="M8 7h5.5L24 25h-5.5z" />
+    <path d="M20.5 7h3L11.5 25h-3z" />
+    <path d="M6 7h9.5v2H6zM18 7h8v2h-8zM6 23h8v2H6zM16.5 23H26v2h-9.5z" />
+  </g>
+</svg>
